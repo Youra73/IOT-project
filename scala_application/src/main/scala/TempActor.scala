@@ -1,0 +1,3 @@
+class TempActor extends Actor{
+
+}

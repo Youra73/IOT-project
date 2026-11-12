@@ -1,0 +1,3 @@
+class ForceActor extends Actor{
+
+}

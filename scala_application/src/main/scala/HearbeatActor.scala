@@ -1,0 +1,4 @@
+
+class HearbeatActor extends Actor{
+
+}
