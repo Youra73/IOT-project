@@ -4,19 +4,20 @@
     <option name="name" value="scala_application.test" />
   </component>
   <component name="NewModuleRootManager" LANGUAGE_LEVEL="JDK_25">
-    <output-test url="file://$MODULE_DIR$/../../../target/out/jvm/scala-3.9.0/scala_application/test-classes" />
+    <output-test url="file://$MODULE_DIR$/../../../target/out/jvm/scala-2.13.16/scala_application/test-classes" />
     <exclude-output />
     <content url="file://$MODULE_DIR$/../../../src/test">
       <sourceFolder url="file://$MODULE_DIR$/../../../src/test/scala" isTestSource="true" />
     </content>
-    <content url="file://$MODULE_DIR$/../../../target/out/jvm/scala-3.9.0/scala_application/resource_managed/test" />
-    <content url="file://$MODULE_DIR$/../../../target/out/jvm/scala-3.9.0/scala_application/src_managed/test" />
+    <content url="file://$MODULE_DIR$/../../../target/out/jvm/scala-2.13.16/scala_application/resource_managed/test" />
+    <content url="file://$MODULE_DIR$/../../../target/out/jvm/scala-2.13.16/scala_application/src_managed/test" />
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry type="library" name="sbt: scala-sdk-3.9.0" level="project" />
+    <orderEntry type="library" name="sbt: scala-sdk-2.13.16" level="project" />
     <orderEntry type="module" module-name="scala_application.main" />
-    <orderEntry type="library" name="sbt: org.scala-lang:scala3-library_3:3.9.0:jar" level="project" />
-    <orderEntry type="library" name="sbt: org.scala-lang:scala-library:3.9.0:jar" level="project" />
+    <orderEntry type="library" name="sbt: org.scala-lang:scala-library:2.13.16:jar" level="project" />
+    <orderEntry type="library" name="sbt: io.reactivex:rxscala_2.13:0.27.0:jar" level="project" />
+    <orderEntry type="library" name="sbt: io.reactivex:rxjava:1.2.4:jar" level="project" />
   </component>
   <component name="TestModuleProperties" production-module="scala_application.main" />
 </module>

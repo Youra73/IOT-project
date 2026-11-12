@@ -1,4 +1,4 @@
-class message_by_object {
+object message_by_object {
   sealed trait ReadingData
 
   case class Force(value: Double) extends ReadingData

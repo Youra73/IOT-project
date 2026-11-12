@@ -1,8 +1,11 @@
 ThisBuild / version := "0.1.0-SNAPSHOT"
 
-ThisBuild / scalaVersion := "3.9.0"
+ThisBuild / scalaVersion := "2.13.16"
 
 lazy val root = (project in file("."))
   .settings(
-    name := "scala_application"
+    name := "scala_application",
+    libraryDependencies ++= Seq(
+      "io.reactivex" %% "rxscala" % "0.27.0"
+    )
   )
