@@ -6,7 +6,9 @@ import message_by_object.{Force, ReadingData}
  * */
 class ForceActor extends Actor{
   override def receive: Receive = {
-    case Force(value) => println(s"Force receive by force sensor: $value")
+    case Force(value) =>
+      println(s"Force receive by force sensor: $value")
+      value
   }
 
 }
