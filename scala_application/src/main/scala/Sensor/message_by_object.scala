@@ -1,3 +1,5 @@
+package Sensor
+
 object message_by_object {
   sealed trait ReadingData
 

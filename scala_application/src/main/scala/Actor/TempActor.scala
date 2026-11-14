@@ -1,5 +1,7 @@
+package Actor
+
+import Sensor.message_by_object.Temperature
 import akka.actor._
-import message_by_object.{ReadingData, Temperature}
 
 class TempActor extends Actor{
   override def receive: Receive = {

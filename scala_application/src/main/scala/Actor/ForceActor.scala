@@ -1,5 +1,7 @@
+package Actor
+
+import Sensor.message_by_object.Force
 import akka.actor._
-import message_by_object.{Force, ReadingData}
 
 /**
  * Create the thread for the force actor

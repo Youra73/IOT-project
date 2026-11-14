@@ -1,5 +1,7 @@
+package Actor
+
+import Sensor.message_by_object.HeartBeat
 import akka.actor._
-import message_by_object.{ HeartBeat, ReadingData}
 
 class HearbeatActor extends Actor{
   override def receive: Receive = {

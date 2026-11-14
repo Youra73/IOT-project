@@ -1,5 +1,7 @@
+import Actor.{ForceActor, HearbeatActor, TempActor}
+import Sensor.SensorStream
 import akka.actor.{ActorSystem, Props}
-import message_by_object.{Force, HeartBeat, Temperature}
+import Sensor.message_by_object.{Force, HeartBeat, Temperature}
 
 /**
  * Slides interéssante

@@ -1,5 +1,7 @@
+package Sensor
+
+import Sensor.message_by_object.{Force, HeartBeat, ReadingData, Temperature}
 import akka.actor.ActorRef
-import message_by_object.{Force, HeartBeat, ReadingData, Temperature}
 import rx.lang.scala.subjects.PublishSubject
 
 
