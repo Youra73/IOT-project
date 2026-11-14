@@ -8,13 +8,13 @@ import akka.actor._
  * */
 class ForceActor extends Actor{
   override def receive: Receive = {
-    case Force(value) =>
-      treatData(value)
+    case Force(value, note) =>
+      treatData(value, note)
   }
 
 
-  def treatData(value:Double): Unit = {
-    println(s"Force receive by force sensor: $value")
+  def treatData(value:Double, note:String): Unit = {
+    println(s"Force receive by force sensor: $value and $note")
   }
 
 }

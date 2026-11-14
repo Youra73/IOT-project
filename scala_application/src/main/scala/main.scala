@@ -19,7 +19,7 @@ object Main {
 
     val stream = new SensorStream(forceActor, tempActor, heartActor)
 
-    stream.push(Force(7.3))
+    stream.push(Force(7.3, "ré"))
     stream.push(HeartBeat(72))
     stream.push(Temperature(36.6))
 
