@@ -11,4 +11,8 @@ object message_by_object {
   case class HeartBeat(bpm: Int) extends ReadingData
 
   case class Temperature(celsius: Double) extends ReadingData
+
+  //format of the message to send to the RoastActor
+  case class TempFormat(temp: Double, level : String)
+
 }

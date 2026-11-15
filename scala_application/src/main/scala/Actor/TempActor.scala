@@ -1,20 +1,39 @@
 package Actor
 
-import Sensor.message_by_object.Temperature
+import Sensor.message_by_object.{Temperature, TempFormat}
 import akka.actor._
-
 
 /**
  * Create the thread for the temperature actor
  * */
-class TempActor extends Actor{
+class TempActor(actorRoast : ActorRef) extends Actor{
   override def receive: Receive = {
     case Temperature(value) =>
       treatData(value)
+      checkIfWorth(value).foreach(v => actorRoast ! v )
   }
 
   def treatData(value:Double): Unit = {
     println(s"Temperature receive by temp sensor: $value")
+  }
+
+  // add a function to check if a value is worth to be sent to the AI
+  def checkIfWorth(value : Double) : Option[TempFormat] = {
+    if(value <= 16){ //too cold
+      Some(TempFormat(value, "Really cold"))
+    }
+    else if (16 < value && value <= 19)  {
+      Some(TempFormat(value, "Cold"))
+    }
+    else if (24 <= value && value < 26)  {
+      Some(TempFormat(value, "Hot"))
+    }
+    else if(value >= 26){ //too hot
+      Some(TempFormat(value, " Really hot"))
+    }
+    else{ //value is not worth enough
+      None
+    }
   }
 
 }

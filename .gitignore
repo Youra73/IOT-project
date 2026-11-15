@@ -7,3 +7,4 @@ scala_application/project/target/config-classes/$Wrap77f7a8de5d$.class
 /.idea
 /scala_application/target
 /scala_application/target/streams
+*.log

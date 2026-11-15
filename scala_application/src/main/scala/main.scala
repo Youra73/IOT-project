@@ -1,4 +1,4 @@
-import Actor.{ForceActor, HearbeatActor, TempActor}
+import Actor.{ForceActor, HearbeatActor, TempActor, RoastActor}
 import Network.Communication
 import Sensor.SensorStream
 import akka.actor.{ActorSystem, Props}
@@ -18,8 +18,9 @@ import scala.util.{Failure, Success}
 object Main {
   def main(args: Array[String]): Unit = {
     val system     = ActorSystem("PianoSystem")
+    val roastActor = system.actorOf(Props[RoastActor], "roastActor")
     val forceActor = system.actorOf(Props[ForceActor], "forceActor")
-    val tempActor  = system.actorOf(Props[TempActor], "tempActor")
+    val tempActor  = system.actorOf(Props(new TempActor(roastActor)), "tempActor")
     val heartActor = system.actorOf(Props[HearbeatActor], "heartActor")
 
     val stream = new SensorStream(forceActor, tempActor, heartActor)
@@ -30,20 +31,21 @@ object Main {
       s"\n - forceActor : $forceActor" +
       s"\n - tempActor : $tempActor" +
       s"\n - heartActor : $heartActor" +
+      s"\n -roastActor : $roastActor"+
       "\n")
 
-    implicit val ioEc: ExecutionContext =
-      ExecutionContext.fromExecutor(Executors.newCachedThreadPool())
+//    implicit val ioEc: ExecutionContext =
+//      ExecutionContext.fromExecutor(Executors.newCachedThreadPool())
+//
+//    val listening: Future[Unit] = Future {
+//      Communication.listen(6000, stream)
+//    }
+//
+//    listening.onComplete {
+//      case Success(_)  => println("The listening is finished")
+//      case Failure(ex) => println(s"Issue with the listening : ${ex.getMessage}")
+//    }
 
-    val listening: Future[Unit] = Future {
-      Communication.listen(6000, stream)
-    }
-
-    listening.onComplete {
-      case Success(_)  => println("The listening is finished")
-      case Failure(ex) => println(s"Issue with the listening : ${ex.getMessage}")
-    }
-    
     stream.push(Force(7.2, "ré"))
     stream.push(HeartBeat(72))
     stream.push(Temperature(36.6))
