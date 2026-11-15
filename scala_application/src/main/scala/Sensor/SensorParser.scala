@@ -16,6 +16,13 @@ import scala.util.{Failure, Try}
  */
 object SensorParser {
 
+  /**
+   * Interpret the data received in JSON/String format to transmit it
+   * in a ReadingData format appropriate for each sensor actor
+   *
+   * @param jsonData : data received in JSON format
+   * @return Try[ReadingData] : a try Object intended to contain ReadingData in it
+   * */
   def parse(jsonData : String): Try[ReadingData] = Try {
     val data =  ujson.read(jsonData)
 

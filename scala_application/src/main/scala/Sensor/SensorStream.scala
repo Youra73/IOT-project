@@ -25,6 +25,8 @@ class SensorStream (forceActor: ActorRef,
 
   /**
    * Method called to push data on the observable
+   *
+   * @param data : ReadingData format representing the data received from the sensors
    * */
   def push(data: ReadingData): Unit = readings.onNext(data)
 
