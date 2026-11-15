@@ -1,5 +1,8 @@
 package Sensor
 
+/**
+ * All the type of data that will be manipulated by the application to respect convention
+ * */
 object message_by_object {
   sealed trait ReadingData
 
