@@ -7,7 +7,7 @@ import java.net.ServerSocket
 import scala.util.{Failure, Success, Try}
 import Sensor.SensorParser.parse
 
-class Communication {
+object Communication {
 
   /**
    * Try to listen on a dedicated port for the sensor stream to receive
@@ -20,7 +20,9 @@ class Communication {
     val server = new ServerSocket(port)
 
     while (true){
+      println(s"Try to open the connexion to the python client on port : $port")
       val clientPython = server.accept()
+      println(s"Connexion to the python client is opened on port : $port")
 
       Try{
         val bufferIn = new BufferedReader(new InputStreamReader(clientPython.getInputStream))
@@ -34,6 +36,8 @@ class Communication {
         }
       }
       clientPython.close()
+      println(s"Connexion to the python client is closed for the port : $port")
+
     }
 
   }

@@ -1,7 +1,12 @@
 import Actor.{ForceActor, HearbeatActor, TempActor}
+import Network.Communication
 import Sensor.SensorStream
 import akka.actor.{ActorSystem, Props}
 import Sensor.message_by_object.{Force, HeartBeat, Temperature}
+
+import java.util.concurrent.Executors
+import scala.concurrent.{ExecutionContext, Future}
+import scala.util.{Failure, Success}
 
 /**
  * Slides interéssante
@@ -19,11 +24,33 @@ object Main {
 
     val stream = new SensorStream(forceActor, tempActor, heartActor)
 
-    stream.push(Force(7.3, "ré"))
+
+    println("\nAll actors created: " +
+      s"\n - system : $system" +
+      s"\n - forceActor : $forceActor" +
+      s"\n - tempActor : $tempActor" +
+      s"\n - heartActor : $heartActor" +
+      "\n")
+
+    implicit val ioEc: ExecutionContext =
+      ExecutionContext.fromExecutor(Executors.newCachedThreadPool())
+
+    val listening: Future[Unit] = Future {
+      Communication.listen(6000, stream)
+    }
+
+    listening.onComplete {
+      case Success(_)  => println("The listening is finished")
+      case Failure(ex) => println(s"Issue with the listening : ${ex.getMessage}")
+    }
+    
+    stream.push(Force(7.2, "ré"))
     stream.push(HeartBeat(72))
     stream.push(Temperature(36.6))
 
     Thread.sleep(2000)
     system.terminate()
+
+
   }
 }
