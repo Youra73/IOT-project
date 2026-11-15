@@ -14,8 +14,8 @@ import scala.util.{Failure, Try}
  * }
  *
  */
+object SensorParser {
 
-class SensorParser {
   def parse(jsonData : String): Try[ReadingData] = Try {
     val data =  ujson.read(jsonData)
 
@@ -30,4 +30,5 @@ class SensorParser {
       case error => (throw new IllegalArgumentException("Type of sensor not recognised : $error"))
     }
   }
+
 }
