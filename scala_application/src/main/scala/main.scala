@@ -26,12 +26,13 @@ object Main {
     val stream = new SensorStream(forceActor, tempActor, heartActor)
 
 
-    println("\nAll actors created: " +
+    println(
+      "\nAll actors created: " +
       s"\n - system : $system" +
       s"\n - forceActor : $forceActor" +
       s"\n - tempActor : $tempActor" +
       s"\n - heartActor : $heartActor" +
-      s"\n -roastActor : $roastActor"+
+      s"\n - roastActor : $roastActor"+
       "\n")
 
 //    implicit val ioEc: ExecutionContext =

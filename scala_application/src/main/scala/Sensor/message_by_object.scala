@@ -1,4 +1,5 @@
 package Sensor
+import Data.{ EnumTemp}
 
 /**
  * All the type of data that will be manipulated by the application to respect convention
@@ -13,6 +14,6 @@ object message_by_object {
   case class Temperature(celsius: Double) extends ReadingData
 
   //format of the message to send to the RoastActor
-  case class TempFormat(temp: Double, level : String)
+  case class TempFormat(temp: Double, level : EnumTemp.Value)
 
 }
