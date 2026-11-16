@@ -15,4 +15,12 @@ object EnumTemp extends Enumeration {
   val reallyCold: Value = Value("Really cold")
 }
 
+object EnumHeartbeat extends Enumeration {
+  val chill: Value = Value("Chill")
+  val reallyChill: Value = Value("Really chill")
+  val stressed: Value = Value("Stressed")
+  val reallyStressed: Value = Value("Really stressed")
+
+}
+
 
