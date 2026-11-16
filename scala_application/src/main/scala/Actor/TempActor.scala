@@ -11,11 +11,11 @@ class TempActor(actorRoast : ActorRef) extends Actor{
   override def receive: Receive = {
     case Temperature(value) =>
       treatData(value)
-      checkIfWorth(value).foreach(v => actorRoast ! v )
   }
 
   def treatData(value:Double): Unit = {
     println(s"Temperature receive by temp sensor: $value")
+    checkIfWorth(value).foreach(v => actorRoast ! v )
   }
 
   // add a function to check if a value is worth to be sent to the AI

@@ -6,7 +6,7 @@ import akka.actor._
 /**
  * Create the thread for the force actor
  * */
-class ForceActor extends Actor{
+class ForceActor(actorRoast : ActorRef)extends Actor{
   override def receive: Receive = {
     case Force(value, note) =>
       treatData(value, note)

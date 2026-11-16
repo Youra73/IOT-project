@@ -20,7 +20,6 @@ object EnumHeartbeat extends Enumeration {
   val reallyChill: Value = Value("Really chill")
   val stressed: Value = Value("Stressed")
   val reallyStressed: Value = Value("Really stressed")
-
 }
 
 

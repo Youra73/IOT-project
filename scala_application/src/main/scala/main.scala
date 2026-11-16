@@ -19,9 +19,9 @@ object Main {
   def main(args: Array[String]): Unit = {
     val system     = ActorSystem("PianoSystem")
     val roastActor = system.actorOf(Props[RoastActor], "roastActor")
-    val forceActor = system.actorOf(Props[ForceActor], "forceActor")
+    val forceActor = system.actorOf(Props(new ForceActor(roastActor)), "forceActor")
     val tempActor  = system.actorOf(Props(new TempActor(roastActor)), "tempActor")
-    val heartActor = system.actorOf(Props[HearbeatActor], "heartActor")
+    val heartActor = system.actorOf(Props(new HearbeatActor(roastActor)), "heartActor")
 
     val stream = new SensorStream(forceActor, tempActor, heartActor)
 

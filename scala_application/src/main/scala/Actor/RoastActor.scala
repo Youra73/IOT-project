@@ -1,20 +1,22 @@
 package Actor
 
-import Sensor.message_by_object.{Temperature, TempFormat}
-import Sensor.message_by_object.Force
+import Data.EnumTemp
+import Sensor.message_by_object.{Force, ForceFormat, HeartbeatFormat, TempFormat, Temperature}
 import akka.actor._
+
 
 /**
  * Create the thread for the Roast actor
  * */
 class RoastActor extends Actor{
   override def receive: Receive = {
-    case TempFormat(value, level) =>
-      treatData(value, level)
+    case TempFormat(value, level) => print()
+    case HeartbeatFormat(value, level) => print()
+    case ForceFormat(value,note, level) => print()
   }
 
 
-  def treatData(value:Double, level : String): Unit = {
+  def treatData(value:Double, level: Enumeration): Unit = {
     println(s"Temperature received: $value, $level")
   }
 
