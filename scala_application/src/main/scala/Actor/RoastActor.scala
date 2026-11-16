@@ -1,6 +1,5 @@
 package Actor
 
-import Data.EnumTemp
 import Sensor.message_by_object.{Force, ForceFormat, HeartbeatFormat, TempFormat, Temperature}
 import akka.actor._
 

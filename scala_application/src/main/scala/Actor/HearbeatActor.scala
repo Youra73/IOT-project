@@ -18,6 +18,12 @@ class HearbeatActor(actorRoast : ActorRef) extends Actor{
     checkIfWorth(value).foreach(v => actorRoast ! v )
   }
 
+  /**
+   * Check the value (BPM) of the data to determine the user's state
+   *
+   * @param value : user's BPM
+   * @return an Option data containing the user's state while he is playing
+   * */
   def checkIfWorth(value : Double) : Option[HeartbeatFormat] = {
     value match {
       case finalVal if finalVal <= 50 => Some(HeartbeatFormat(value, EnumHeartbeat.reallyChill))

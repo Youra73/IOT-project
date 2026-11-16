@@ -1,6 +1,9 @@
 package Data
 
 
+/**
+ * Determine whether the pressure applied by the user is strong or not
+ */
 object EnumForce extends Enumeration {
   val hard: Value = Value("Pressing down hardly")
   val reallyHard : Value= Value("Pressing down really hardly")
@@ -8,6 +11,9 @@ object EnumForce extends Enumeration {
   val reallyLightly : Value= Value("Pressing down really lightly")
 }
 
+/**
+ * Determine whether the temperature of the room is (very) hot or (very) cold
+ * */
 object EnumTemp extends Enumeration {
   val hot: Value = Value("Hot")
   val reallyHot: Value = Value("Really hot")
@@ -15,6 +21,10 @@ object EnumTemp extends Enumeration {
   val reallyCold: Value = Value("Really cold")
 }
 
+
+/**
+ * Determine whether is the user is (very) stressed or (very) chill
+ * */
 object EnumHeartbeat extends Enumeration {
   val chill: Value = Value("Chill")
   val reallyChill: Value = Value("Really chill")
