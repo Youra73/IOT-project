@@ -31,7 +31,12 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
       case _ => None
     }
   }
-
+  /**
+   * Check if the played note matched the expected note
+   *
+   * @param index : index of the score list
+   * @return a Receive that sends a WrongNoteFormat message to the RoastActor if the note is incorrect
+   * */
     def checkNote(index : Int) : Receive = {
       case Force(value, note) =>
 
