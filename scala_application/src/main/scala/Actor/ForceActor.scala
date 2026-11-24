@@ -26,10 +26,8 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
   def checkIfWorth(value : Double, note:String) : Option[ForceFormat] = {
     value match {
-      case finalVal if finalVal <= 100 => Some(ForceFormat(value, note, EnumForce.reallyLightly))
-      case finalVal if finalVal <= 300 => Some(ForceFormat(value, note, EnumForce.lightly))
-      case finalVal if finalVal <= 600 => Some(ForceFormat(value, note, EnumForce.hard))
-      case finalVal if finalVal <= 1023 => Some(ForceFormat(value, note,  EnumForce.reallyHard))
+      case finalVal if finalVal <= 200 => Some(ForceFormat(value, note, EnumForce.soft))
+      case finalVal if finalVal >= 600 => Some(ForceFormat(value, note, EnumForce.hard))
       case _ => None
     }
   }
@@ -39,7 +37,7 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
 
         checkIfWorth(value, note).foreach(actorRoast ! _)
         if(index >= score.length){
-          println("partition terminée")
+          context.become(checkNote(0))
         }
         else if(note == score(index)){
           context.become(checkNote(index + 1))
@@ -48,6 +46,7 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
           compteur += 1
           actorRoast ! WrongNoteFormat(note, score(index), "Wrong note", compteur)
         }
+        //faudrait ajouter un cas ou on arrete la partition quand on reçoit aucune donnée pendant un certain temps (a test avec matos)
     }
 }
 

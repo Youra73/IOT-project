@@ -5,10 +5,8 @@ package Data
  * Determine whether the pressure applied by the user is strong or not
  */
 object EnumForce extends Enumeration {
-  val hard: Value = Value("Pressing down hardly")
-  val reallyHard : Value= Value("Pressing down really hardly")
-  val lightly : Value= Value("Pressing down lightly")
-  val reallyLightly : Value= Value("Pressing down really lightly")
+  val hard: Value = Value("Hard pressure")
+  val soft : Value= Value("Soft pressure")
 }
 
 /**
