@@ -48,6 +48,7 @@ object Main {
 //    }
 
     stream.push(Force(7.2, "ré"))
+    stream.push(Force(2.2, "do"))
     stream.push(HeartBeat(72))
     stream.push(Temperature(36.6))
 
