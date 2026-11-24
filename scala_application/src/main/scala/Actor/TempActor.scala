@@ -36,5 +36,4 @@ class TempActor(actorRoast : ActorRef) extends Actor{
       None
     }
   }
-
 }

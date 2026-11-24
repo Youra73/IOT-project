@@ -1,21 +1,19 @@
 package Actor
 
 import Data.EnumForce
-import Sensor.message_by_object.{Force, ForceFormat}
+import Data.EnumNote
+import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat}
 import akka.actor._
 
 /**
  * Create the thread for the force actor
  * */
 class ForceActor(actorRoast : ActorRef)extends Actor{
+  val score = List("sol", "sol", "sol", "mib", "sib", "sol")
+  var compteur = 0
+
   override def receive: Receive = {
-    case Force(value, note) =>
-      treatData(value, note)
-  }
-
-
-  def treatData(value:Double, note:String): Unit = {
-    println(s"Force receive by force sensor: $value and $note")
+    checkNote(0)
   }
 
   /**
@@ -34,7 +32,22 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
       case finalVal if finalVal <= 1023 => Some(ForceFormat(value, note,  EnumForce.reallyHard))
       case _ => None
     }
-
-    // code a modif pour faire la verif de note etc mais a voir avec le grp
   }
+
+    def checkNote(index : Int) : Receive = {
+      case Force(value, note) =>
+
+        checkIfWorth(value, note).foreach(actorRoast ! _)
+        if(index >= score.length){
+          println("partition terminée")
+        }
+        else if(note == score(index)){
+          context.become(checkNote(index + 1))
+        }
+        else{
+          compteur += 1
+          actorRoast ! WrongNoteFormat(note, score(index), "Wrong note", compteur)
+        }
+    }
 }
+

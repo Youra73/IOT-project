@@ -36,7 +36,7 @@ object EnumHeartbeat extends Enumeration {
 /**
  * Determine whether the user make a right or wrong note
  * */
-object EnumTemp extends Enumeration {
+object EnumNote extends Enumeration {
   val right: Value = Value("Right")
   val wrong: Value = Value("Wrong")
 }
