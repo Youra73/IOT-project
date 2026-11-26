@@ -27,23 +27,34 @@ class RoastActor extends Actor{
 
 
 
-  override def receive: Receive = {
-    case temp_msg : TempFormat(value, level) =>
-      gemini.ask(systemPrompt, temp_msg).map(r => RoastReady(roast)).pipeTo(self)
+  override def ready: Receive = {
+    case temp_msg : TempFormat =>
+      val temp = temp_msg.temp
+      val level = temp_msg.level
+      gemini.ask(systemPrompt, temp_msg).map(r => RoastReady(r)).pipeTo(self)
       context.become(WaitingAi)
-    case heart_msg : HeartbeatFormat(value, level) =>
-      gemini.ask(systemPrompt, heart_msg).map(r => RoastReady(roast)).pipeTo(self)
+    case heart_msg : HeartbeatFormat =>
+      val bpm = heart_msg.bpm
+      val level = heart_msg.level
+      gemini.ask(systemPrompt, heart_msg).map(r => RoastReady(r)).pipeTo(self)
       context.become(WaitingAi)
-    case force_msg : ForceFormat(value, note, level) =>
-      gemini.ask(systemPrompt, force_msg).map(r => RoastReady(roast)).pipeTo(self)
+    case force_msg : ForceFormat =>
+      val value = force_msg.value
+      val note = force_msg.note
+      val level = force_msg.level
+      gemini.ask(systemPrompt, force_msg).map(r => RoastReady(r)).pipeTo(self)
       context.become(WaitingAi)
-    case wrongnote_msg : WrongNoteFormat(note, expected, label, counter) =>
-      gemini.ask(systemPrompt, wrongnote_msg).map(r => RoastReady(roast)).pipeTo(self)
+    case wrongnote_msg : WrongNoteFormat =>
+      val note = wrongnote_msg.note
+      val expected_note = wrongnote_msg.expected_note
+      val wrong_note = wrongnote_msg.Wrong_note
+      val counter = wrongnote_msg.compteur
+      gemini.ask(systemPrompt, wrongnote_msg).map(r => RoastReady(r)).pipeTo(self)
       context.become(WaitingAi)
   }
 
-  def WaitingAi : Receive =>
-    case RoastReady(roast) =>
+  def WaitingAi : Receive = {
+    case RoastReady(r) =>
       println("Roast : ", roast)
       context.become(ready)
     case Status.Failure(e) =>
@@ -52,6 +63,7 @@ class RoastActor extends Actor{
     case _ =>
       println("Problème au niveau du format du roast")
 
-  override def receive: Receive = ready
 
+  }
+  override def receive: Receive = ready
 }
