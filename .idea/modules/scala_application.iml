@@ -10,8 +10,7 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry type="module" module-name="scala_application.main" />
-    <orderEntry type="module" module-name="scala_application.test" production-on-test="" />
-    <orderEntry type="library" name="sbt: scala-sdk-2.13.16" level="project" />
+    <orderEntry type="module" module-name="scala_application.main~1" />
+    <orderEntry type="module" module-name="scala_application.test~1" production-on-test="" />
   </component>
 </module>
