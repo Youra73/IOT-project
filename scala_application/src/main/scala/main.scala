@@ -48,22 +48,22 @@ object Main {
 //    }
 
 
-    stream.push(Force(50.0,   "sol"))
-    stream.push(Force(250.0,  "sol"))
-    stream.push(Force(500.0,  "sol"))
-    stream.push(Force(900.0,  "fa"))
-    stream.push(Force(300.0,  "re"))
-    stream.push(Force(900.0,  "mib"))
-    stream.push(Force(900.0,  "sib"))
-    stream.push(Force(300.0,  "sol"))
-    stream.push(Force(300.0,  "sol"))
-    stream.push(Force(300.0,  "mi"))
-    stream.push(Force(300.0,  "sol"))
-    stream.push(Force(300.0,  "fa"))
-    stream.push(HeartBeat(72))
-    stream.push(Temperature(36.6))
+//    stream.push(Force(900.0,   "sol"))
+//    stream.push(Force(250.0,  "sol"))
+//    stream.push(Force(500.0,  "sol"))
+//    stream.push(Force(900.0,  "fa"))
+//    stream.push(Force(300.0,  "re"))
+//    stream.push(Force(900.0,  "mib"))
+//    stream.push(Force(900.0,  "sib"))
+//    stream.push(Force(300.0,  "sol"))
+//    stream.push(Force(300.0,  "sol"))
+//    stream.push(Force(300.0,  "mi"))
+//    stream.push(Force(300.0,  "sol"))
+//    stream.push(Force(300.0,  "fa"))
+//    stream.push(HeartBeat(60))
+    stream.push(Temperature(5.0))
 
-    Thread.sleep(2000)
+    Thread.sleep(30000)
     system.terminate()
 
 
