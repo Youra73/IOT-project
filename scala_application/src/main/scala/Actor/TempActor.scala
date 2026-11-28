@@ -10,15 +10,15 @@ import akka.actor._
 class TempActor(actorRoast : ActorRef) extends Actor{
   override def receive: Receive = {
     case Temperature(value) =>
-      treatData(value)
+      checkIfWorth(value).foreach(v => actorRoast ! v )
   }
 
-  def treatData(value:Double): Unit = {
-    println(s"Temperature receive by temp sensor: $value")
-    checkIfWorth(value).foreach(v => actorRoast ! v )
-  }
-
-  // add a function to check if a value is worth to be sent to the AI
+  /**
+   * Check if the temperature is worth sending to the roast actor
+   *
+   * @param value : value of the temperature
+   * @return Some(TempFormat) with the level of temperature, None otherwise
+   * */
   def checkIfWorth(value : Double) : Option[TempFormat] = {
     if(value <= 16){ //too cold
       Some(TempFormat(value, EnumTemp.reallyCold))
