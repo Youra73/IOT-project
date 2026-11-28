@@ -16,6 +16,8 @@ class RoastActor extends Actor{
   private val gemini = new GeminiClient(
     apiKey = "",
     model = "gemini-3.1-flash-lite"
+    //gemini-3.8-flash
+    //gemini-3.1-flash-lite
   )
 
   //Defining the prompt
@@ -29,7 +31,11 @@ class RoastActor extends Actor{
     "Ton roast doit etre en français et les phrases doivent etre vraiment courtes"
 
 
-
+  /**
+   * Send date to Gemini AI
+   *
+   * @return a Receive handling sensor messages
+   * */
   def ready: Receive = {
     case temp_msg : TempFormat =>
       val temp = temp_msg.temp
@@ -57,7 +63,7 @@ class RoastActor extends Actor{
 
 
       case RoastReady(r) =>
-        println("Roast : ", r)
+        println(s"Roast : $r")
       case Status.Failure(e) =>
         println(s"Erreur IA : ${e.getMessage}")
   }
