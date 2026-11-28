@@ -5,6 +5,7 @@ import akka.actor._
 import AI.GeminiClient
 import akka.pattern.pipe
 import Data.EnumTemp
+import Data.EnumHeartbeat
 
 
 /**
@@ -16,7 +17,7 @@ class RoastActor extends Actor{
 
 
   var previous_level_temp: Option[EnumTemp.Value]  = None
-  var previous_heart = None
+  var previous_heart: Option[EnumHeartbeat.Value] = None
   var previous_pressure = None
 
   private val gemini = new GeminiClient(
@@ -55,7 +56,11 @@ class RoastActor extends Actor{
       val bpm = heart_msg.bpm
       val level = heart_msg.level
       val msg = "Le musicien est à" + bpm + "de bpm," + "son pouls est donc"+ level
-      gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+      if(previous_heart != Some(level)){
+        gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+      }
+      previous_heart = Some(level)
+
     case force_msg : ForceFormat =>
       val value = force_msg.value
       val note = force_msg.note

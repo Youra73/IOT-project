@@ -60,9 +60,10 @@ object Main {
 //    stream.push(Force(300.0,  "mi"))
 //    stream.push(Force(300.0,  "sol"))
 //    stream.push(Force(300.0,  "fa"))
-//    stream.push(HeartBeat(60))
-    stream.push(Temperature(40.0))
-    stream.push(Temperature(36.0))
+      stream.push(HeartBeat(60))
+      stream.push(HeartBeat(160))
+//    stream.push(Temperature(40.0))
+//    stream.push(Temperature(6.0))
 
     Thread.sleep(30000)
     system.terminate()
