@@ -11,7 +11,7 @@
             <option value="$PROJECT_DIR$/scala_application/project" />
           </set>
         </option>
-        <option name="sbtVersion" value="2.0.12" />
+        <option name="sbtVersion" value="1.10.10" />
       </SbtProjectSettings>
     </option>
   </component>
