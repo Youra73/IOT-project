@@ -4,6 +4,7 @@ import Sensor.message_by_object.{Force, ForceFormat, HeartbeatFormat, TempFormat
 import akka.actor._
 import AI.GeminiClient
 import akka.pattern.pipe
+import Data.EnumTemp
 
 
 /**
@@ -12,6 +13,11 @@ import akka.pattern.pipe
 class RoastActor extends Actor{
   //Uses the dispatcher as an ExecutionContext (see geminiclient) to handle asynchronous operation with a thread pool.
   import context.dispatcher
+
+
+  var previous_level_temp: Option[EnumTemp.Value]  = None
+  var previous_heart = None
+  var previous_pressure = None
 
   private val gemini = new GeminiClient(
     apiKey = "",
@@ -41,7 +47,10 @@ class RoastActor extends Actor{
       val temp = temp_msg.temp
       val level = temp_msg.level
       val msg = "Il fait actuellement" + temp + "degré," + "voici donc le ressenti du piano : "+ level
-      gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+      if(previous_level_temp != Some(level)){
+        gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+      }
+      previous_level_temp = Some(level)
     case heart_msg : HeartbeatFormat =>
       val bpm = heart_msg.bpm
       val level = heart_msg.level

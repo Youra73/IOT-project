@@ -8,9 +8,13 @@ import akka.actor._
  * Create the thread for the temperature actor
  * */
 class TempActor(actorRoast : ActorRef) extends Actor{
+  var previous_value: Option[Double] = None
   override def receive: Receive = {
     case Temperature(value) =>
-      checkIfWorth(value).foreach(v => actorRoast ! v )
+      if(previous_value != Some(value)){
+        checkIfWorth(value).foreach(v => actorRoast ! v )
+      }
+      previous_value = Some(value)
   }
 
   /**
