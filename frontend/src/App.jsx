@@ -1,9 +1,12 @@
 import './App.css';
 import Bar from './Components/Bar';
 import {useState, useEffect} from "react";
+import temperatureEffect from "./Components/TemperatureEffect.jsx";
+import TemperatureEffect from "./Components/TemperatureEffect.jsx";
 
 function App() {
     const [position,setPosition] = useState(50);
+    const [temperature, setTemperature] = useState("cold")
     useEffect(() => {
 
         const interval = setInterval(() => {
@@ -32,8 +35,31 @@ function App() {
     function resetJaugeBarPosition(){
         setPosition(50);
     }
+
+    // TEST TEMPORAIRE DE TEMPERATURE
+    useEffect(() => {
+
+        const temperatures = ["cold", "normal", "hot", "normal"];
+
+        let index = 0;
+
+        const interval = setInterval(() => {
+
+            index = (index + 1) % temperatures.length;
+
+            setTemperature(temperatures[index]);
+
+        }, 5000);
+
+        return () => clearInterval(interval);
+
+    }, []);
+        // fin test temperature
+
     return (
         <div className="background">
+
+            <TemperatureEffect temperature={temperature}/>
 
             <div className="performance-container">
                 <Bar position={position} />
