@@ -5,7 +5,7 @@ function Bar({position}) {
         <div className="bar">
             <div className="wellplay-side"></div>
             <div className="badplay-side"></div>
-            <div className="performance-bar" style={{left:`${position}%`}}></div>
+            <div className="jauge-bar" style={{left:`${position}%`}}></div>
         </div>
     )
 }

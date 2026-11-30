@@ -27,7 +27,7 @@
     border-radius: 20px;
 }
 
-.performance-bar {
+.jauge-bar {
     position: absolute;
     top: 50%;
 
@@ -42,4 +42,31 @@
     box-shadow: 0 0 15px white;
 
     transition: left 0.3s ease-out;
+}
+
+
+/* à supprimer tester des boutons pour la barre */
+
+.test-buttons {
+    position: absolute;
+    bottom: 3%;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    color: white;
+}
+
+.test-buttons button {
+    padding: 10px 20px;
+    background-color: #19192e;
+    color: white;
+
+    border: 1px solid white;
+    border-radius: 8px;
+
+    cursor: pointer;
 }
