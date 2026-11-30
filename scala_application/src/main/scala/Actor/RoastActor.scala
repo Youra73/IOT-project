@@ -1,28 +1,86 @@
 package Actor
 
-import Sensor.message_by_object.{Force, ForceFormat, HeartbeatFormat, TempFormat, Temperature, WrongNoteFormat}
+import Sensor.message_by_object.{Force, ForceFormat, HeartbeatFormat, TempFormat, Temperature, WrongNoteFormat, RoastReady}
 import akka.actor._
+import AI.GeminiClient
+import akka.pattern.pipe
+import Data.EnumTemp
+import Data.EnumHeartbeat
 
 
 /**
  * Create the thread for the Roast actor
  * */
 class RoastActor extends Actor{
-  override def receive: Receive = {
-    case TempFormat(value, level) =>
-      println(s"[Roast] Température : $value ($level)")
-    case HeartbeatFormat(value, level) =>
-      println(s"[Roast] Pouls : $value ($level)")
-    case ForceFormat(value, note, level) =>
-      println(s"[Roast] Pression : $value sur la note $note ($level)")
-    case WrongNoteFormat(note, expected, label, counter) =>
-      println(s"[Roast] Fausse note : jouée $note, attendue $expected (compteur de fausse note : $counter)")
+  //Uses the dispatcher as an ExecutionContext (see geminiclient) to handle asynchronous operation with a thread pool.
+  import context.dispatcher
+
+
+  var previous_level_temp: Option[EnumTemp.Value]  = None
+  var previous_heart: Option[EnumHeartbeat.Value] = None
+  var previous_pressure = None
+
+  private val gemini = new GeminiClient(
+    apiKey = "",
+    model = "gemini-3.1-flash-lite"
+    //gemini-3.8-flash
+    //gemini-3.1-flash-lite
+  )
+
+  //Defining the prompt
+  private val prompt = "Tu incarnes un piano qui roast (se moque gentiment) du pianiste. " +
+    "Tu vas recevoir des données provenant de trois types de capteurs (température, pression et pouls)." +
+    "Ton but : générer des phrases courtes au ton moqueur en fonction des données reçu."+
+    "En guise d'exemple, la température sert à renforcer la personnalité du piano, il se plaindra (de différentes manières) d'avoir froid ou chaud en fonction des valeurs reçue"+
+    "Le pouls sert à se moquer du musicien s'il est trop stressé pendant sa prestation ou tenter de le reveiller un peu si jamais il est trop calme"+
+    "Finalement, le capteur de pression sert à verifier deux choses, la pression à laquelle le musicien joue (s'il joue trop fort, le piano pourrait avoir mal par exemple et s'il joue trop doucement, tu pourrais lui faire une remarque sur le fait que c'est trop doux"+
+    "Le capteur de pression est aussi utilisé pour vérifié la prestation du musicien, tu recevras une valeur si jamais le musicien fait une fausse note, ton but est de le roast en conséquence"+
+    "Ton roast doit etre en français et les phrases doivent etre vraiment courtes"
+
+
+  /**
+   * Send date to Gemini AI
+   *
+   * @return a Receive handling sensor messages
+   * */
+  def ready: Receive = {
+    case temp_msg : TempFormat =>
+      val temp = temp_msg.temp
+      val level = temp_msg.level
+      val msg = "Il fait actuellement" + temp + "degré," + "voici donc le ressenti du piano : "+ level
+      if(previous_level_temp != Some(level)){
+        gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+      }
+      previous_level_temp = Some(level)
+    case heart_msg : HeartbeatFormat =>
+      val bpm = heart_msg.bpm
+      val level = heart_msg.level
+      val msg = "Le musicien est à" + bpm + "de bpm," + "son pouls est donc"+ level
+      if(previous_heart != Some(level)){
+        gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+      }
+      previous_heart = Some(level)
+
+    case force_msg : ForceFormat =>
+      val value = force_msg.value
+      val note = force_msg.note
+      val level = force_msg.level
+      val msg = "Le musicien a pressé la note" + note + "avec une force de" + value + "le niveau de pression est donc de : "+ level
+      gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+    case wrongnote_msg : WrongNoteFormat =>
+      val note = wrongnote_msg.note
+      val expected_note = wrongnote_msg.expected_note
+      val wrong_note = wrongnote_msg.Wrong_note
+      val counter = wrongnote_msg.compteur
+      val msg = "Le musicien a pressé la note" + note + ", la note attendue était" + expected_note + "il a donc une"+ wrong_note + "son compteur de fausse note est à : "+ counter
+      gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+
+
+      case RoastReady(r) =>
+        println(s"Roast : $r")
+      case Status.Failure(e) =>
+        println(s"Erreur IA : ${e.getMessage}")
   }
-
-
-
-  def treatData(value:Double, level: Enumeration): Unit = {
-    println(s"Temperature received: $value, $level")
-  }
-
+  //when we receive a message, we call the ready function
+  override def receive: Receive = ready
 }

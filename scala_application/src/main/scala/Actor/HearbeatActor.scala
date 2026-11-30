@@ -10,13 +10,9 @@ import akka.actor._
 class HearbeatActor(actorRoast : ActorRef) extends Actor{
   override def receive: Receive = {
     case HeartBeat(value) =>
-      treatData(value)
+      checkIfWorth(value).foreach(v => actorRoast ! v )
   }
 
-  def treatData(value:Int): Unit = {
-    println(s"Heartbeats receive by heart sensor: $value")
-    checkIfWorth(value).foreach(v => actorRoast ! v )
-  }
 
   /**
    * Check the value (BPM) of the data to determine the user's state
