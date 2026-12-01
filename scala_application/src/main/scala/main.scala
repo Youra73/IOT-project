@@ -1,4 +1,5 @@
-import Actor.{ForceActor, HearbeatActor, TempActor, RoastActor}
+import Actor.{ForceActor, HearbeatActor, RoastActor, TempActor}
+import DataBase.Gif.GifStore
 import Network.Communication
 import Sensor.SensorStream
 import akka.actor.{ActorSystem, Props}
@@ -22,6 +23,11 @@ object Main {
     val forceActor = system.actorOf(Props(new ForceActor(roastActor)), "forceActor")
     val tempActor  = system.actorOf(Props(new TempActor(roastActor)), "tempActor")
     val heartActor = system.actorOf(Props(new HearbeatActor(roastActor)), "heartActor")
+
+    val store = new GifStore
+    store.insert("P_H", "cryingCat.gif")
+    println(store.random("P_H"))
+    println(store.random("valeur éronnée"))
 
     val stream = new SensorStream(forceActor, tempActor, heartActor)
 
@@ -47,7 +53,7 @@ object Main {
 //      case Failure(ex) => println(s"Issue with the listening : ${ex.getMessage}")
 //    }
 
-
+/*
     stream.push(Force(400.0,   "la"))
     Thread.sleep(300)
     stream.push(Force(900.0,   "si"))
@@ -59,6 +65,8 @@ object Main {
     stream.push(Force(900.0,   "sib"))
     Thread.sleep(300)
     stream.push(Force(900.0,   "la"))
+
+ */
 
     Thread.sleep(30000)
     system.terminate()
