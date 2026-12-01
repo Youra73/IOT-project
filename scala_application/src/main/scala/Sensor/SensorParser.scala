@@ -27,14 +27,13 @@ object SensorParser {
     val data =  ujson.read(jsonData)
 
     val value =  data("value").num
-    val note = data("note").str
     val typeOfSensor =  data("sensor").str
 
     typeOfSensor match {
-      case "Force" => Force(value, note)
+      case "Force" => Force(value, data("note").str) // second parameter translate directly in Force Data to manage errors with Failure
       case "Temperature" => Temperature(value)
       case "Heartbeat" => HeartBeat(value.toInt)
-      case error => (throw new IllegalArgumentException("Type of sensor not recognised : $error"))
+      case error => (throw new IllegalArgumentException(s"Type of sensor not recognised : $error"))
     }
   }
 
