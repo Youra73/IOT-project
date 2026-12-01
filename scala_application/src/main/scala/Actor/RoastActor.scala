@@ -1,17 +1,18 @@
 package Actor
 
-import Sensor.message_by_object.{Force, ForceFormat, HeartbeatFormat, TempFormat, Temperature, WrongNoteFormat, RoastReady}
+import Sensor.message_by_object.{Force, ForceFormat, HeartbeatFormat, RoastReady, TempFormat, Temperature, WrongNoteFormat}
 import akka.actor._
 import AI.GeminiClient
 import akka.pattern.pipe
 import Data.EnumTemp
 import Data.EnumHeartbeat
+import rx.subjects.PublishSubject
 
 
 /**
  * Create the thread for the Roast actor
  * */
-class RoastActor extends Actor{
+class RoastActor(roasts: PublishSubject[String]) extends Actor{
   //Uses the dispatcher as an ExecutionContext (see geminiclient) to handle asynchronous operation with a thread pool.
   import context.dispatcher
 
@@ -78,6 +79,7 @@ class RoastActor extends Actor{
 
       case RoastReady(r) =>
         println(s"Roast : $r")
+        roasts.onNext(r)
       case Status.Failure(e) =>
         println(s"Erreur IA : ${e.getMessage}")
   }

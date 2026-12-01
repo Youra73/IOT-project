@@ -1,4 +1,4 @@
-package API
+package Network.API
 
 class JsonFormat {
 
