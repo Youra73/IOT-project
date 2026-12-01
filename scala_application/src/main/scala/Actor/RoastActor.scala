@@ -6,13 +6,12 @@ import AI.GeminiClient
 import akka.pattern.pipe
 import Data.EnumTemp
 import Data.EnumHeartbeat
-import rx.subjects.PublishSubject
-
+import rx.lang.scala.Observer
 
 /**
  * Create the thread for the Roast actor
  * */
-class RoastActor(roasts: PublishSubject[String]) extends Actor{
+class RoastActor(roasts: Observer[String]) extends Actor{
   //Uses the dispatcher as an ExecutionContext (see geminiclient) to handle asynchronous operation with a thread pool.
   import context.dispatcher
 

@@ -1,31 +1,27 @@
-import Actor.{ForceActor, HearbeatActor, TempActor, RoastActor}
-import Network.Communication
+import Actor.{ForceActor, HearbeatActor, RoastActor, TempActor}
+import Network.API.HttpAPI
 import Sensor.SensorStream
 import akka.actor.{ActorSystem, Props}
-import Sensor.message_by_object.{Force, HeartBeat, Temperature}
+import rx.lang.scala.subjects.PublishSubject
+import scala.concurrent.ExecutionContext.Implicits.global
 
-import java.util.concurrent.Executors
-import scala.concurrent.{ExecutionContext, Future}
 import scala.util.{Failure, Success}
-
-/**
- * Slides interéssante
- *  message by object : 246
- *  observable :
- *    publish and subscribe : 212
- * */
 
 object Main {
   def main(args: Array[String]): Unit = {
     val system     = ActorSystem("PianoSystem")
-    val roastActor = system.actorOf(Props[RoastActor], "roastActor")
+    val roasts     = PublishSubject[String]()
+    val roastActor = system.actorOf(Props(new RoastActor(roasts)), "roastActor")
     val forceActor = system.actorOf(Props(new ForceActor(roastActor)), "forceActor")
     val tempActor  = system.actorOf(Props(new TempActor(roastActor)), "tempActor")
     val heartActor = system.actorOf(Props(new HearbeatActor(roastActor)), "heartActor")
 
     val stream = new SensorStream(forceActor, tempActor, heartActor)
 
-
+    new HttpAPI(stream, roasts)(system).start(8080).onComplete {
+      case Success(binding) => println(s"HTTP server online on ${binding.localAddress}")
+      case Failure(ex)      => println(s"HTTP server failed to start : ${ex.getMessage}")
+    }
     println(
       "\nAll actors created: " +
       s"\n - system : $system" +
@@ -60,14 +56,15 @@ object Main {
 //    stream.push(Force(300.0,  "mi"))
 //    stream.push(Force(300.0,  "sol"))
 //    stream.push(Force(300.0,  "fa"))
-      stream.push(HeartBeat(60))
-      stream.push(HeartBeat(160))
+//      stream.push(HeartBeat(60))
+//      stream.push(HeartBeat(160))
 //    stream.push(Temperature(40.0))
 //    stream.push(Temperature(6.0))
 
-    Thread.sleep(30000)
+//    Thread.sleep(30000)
+//    system.terminate()
+    scala.io.StdIn.readLine()
     system.terminate()
-
 
   }
 }
