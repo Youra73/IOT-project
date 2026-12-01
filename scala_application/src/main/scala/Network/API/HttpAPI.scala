@@ -29,7 +29,6 @@ import scala.util.{Failure, Success}
 class HttpAPI (stream: SensorStream, roasts: Observable[String]) (implicit system: ActorSystem) {
 
   @volatile private var history = Vector.empty[String]
-
   // convert publish and subscribe in Akka in Source format for akka stream
   // queue : contains the roasts, roastSource : what actor will consume (in SSE format)
   private val (queue, roastSource) = Source.queue[String](64, OverflowStrategy.dropHead)
@@ -39,48 +38,12 @@ class HttpAPI (stream: SensorStream, roasts: Observable[String]) (implicit syste
   // offer() <=> push for publish and subscribe in akka
   roasts.subscribe(r => queue.offer(r))
 
+  private val apiRoutes = new Routes(stream, roastSource, () => history)
+
+  //URL start by "api" and the rest defined by the variable apiRoutes
   val routes = cors() {   // ‘cor()’ allows you to wrap the entire body of a request
     pathPrefix("api") {
-      path("sensor") {
-        post {
-          entity(as[String]) { body => // entity -> read the body of the request
-            SensorParser.parse(body) match {
-              case Success(data) =>
-                stream.push(data)
-                complete(StatusCodes.Accepted)
-              case Failure(e) =>
-                complete(StatusCodes.BadRequest, e.getMessage)
-            }
-          }
-        }
-      } ~
-      pathPrefix("roasts") {
-        // GET /api/roasts/stream : SSE flow
-        path("stream") {
-          get {
-            complete(
-              roastSource
-                .map(r => ServerSentEvent(r)) // convert each string into an SSE format (format for the event)
-                .keepAlive(15.seconds, () => ServerSentEvent.heartbeat) // if nothing is sent for 15 secondes a false data is sent to avoid to kill the server
-            )
-          }
-        } ~
-          // GET /api/roasts/latest : last roast
-          path("latest") {
-            get {
-              history.lastOption match {
-                case Some(r) => complete(HttpEntity(ContentTypes.`application/json`, ujson.Obj("roast" -> r).render()))
-                case None    => complete(StatusCodes.NotFound)
-              }
-            }
-          } ~
-          // GET /api/roasts : list of the lasted roasts
-          pathEnd {
-            get {
-              complete(HttpEntity(ContentTypes.`application/json`, ujson.Arr.from(history).render()))
-            }
-          }
-      }
+      apiRoutes.routesSensor ~ apiRoutes.routesRoast
     }
   }
 
