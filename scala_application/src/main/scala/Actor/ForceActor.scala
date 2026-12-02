@@ -2,8 +2,9 @@ package Actor
 
 import Data.EnumForce
 import Data.EnumNote
-import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat}
+import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat, End}
 import akka.actor._
+import scala.concurrent.duration._
 
 /**
  * Create the thread for the force actor
@@ -12,6 +13,12 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
   var lastMsgSent = 0L
   val score = List("sol", "sol", "sol", "mib", "sib", "sol", "mib", "sib", "sol")
   var compteur = 0
+
+  /**
+   * Define a timeout after 10 seconds without receiving any data sensor
+   * */
+  override def preStart(): Unit =
+    context.setReceiveTimeout(20.seconds)
 
   override def receive: Receive = {
     checkNote(0)
@@ -63,7 +70,8 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
         else{
           println("Donnée ignorée : délai de 10 secondes non écoulé")
         }
-      //faudrait ajouter un cas ou on arrete la partition quand on reçoit aucune donnée pendant un certain temps (a test avec matos)
+      case ReceiveTimeout =>
+        actorRoast ! End("le concert est terminé")
     }
 }
 

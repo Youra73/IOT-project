@@ -68,7 +68,7 @@ object Main {
     temperatureThread.start()
     heartbeatThread.start()
 
-    
+
     for (_ <- 1 to 2) {
       stream.push(Force(450.0, "sol"))
       Thread.sleep(600)
@@ -93,6 +93,8 @@ object Main {
     temperatureThread.join()
     heartbeatThread.join()
 
+    println("fin du concert, attente de 20 secondes")
+    Thread.sleep(20000)
     system.terminate()
 
 

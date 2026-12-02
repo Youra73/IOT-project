@@ -1,6 +1,6 @@
 package Actor
 
-import Sensor.message_by_object.{Force, ForceFormat, HeartbeatFormat, TempFormat, Temperature, WrongNoteFormat, RoastReady}
+import Sensor.message_by_object.{Force, ForceFormat, HeartbeatFormat, TempFormat, Temperature, WrongNoteFormat, RoastReady, End}
 import akka.actor._
 import AI.GeminiClient
 import akka.pattern.pipe
@@ -39,6 +39,7 @@ class RoastActor extends Actor{
     "Le pouls sert à se moquer du musicien s'il est trop stressé pendant sa prestation ou tenter de le reveiller un peu si jamais il est trop calme"+
     "Finalement, le capteur de pression sert à verifier deux choses, la pression à laquelle le musicien joue (s'il joue trop fort, le piano pourrait avoir mal par exemple et s'il joue trop doucement, tu pourrais lui faire une remarque sur le fait que c'est trop doux"+
     "Le capteur de pression est aussi utilisé pour vérifié la prestation du musicien, tu recevras une valeur si jamais le musicien fait une fausse note, ton but est de le roast en conséquence. En plus de cela, tu recevras un compteur, il s'agit de son compteur de fausse note, n'hésite pas à etre plus sympa avec lui si il s'agit de sa premiere fausse note (donc que le compteur est à 1)"+
+    "Egalement, lorsque le concert est terminé, tu recevras un message \"Le concert est terminé\", dans ce cas trouve une phrase de cloture"+
     "Ton roast doit etre en français et les phrases doivent etre vraiment courtes (environ 10 mots). En plus de cela, fait varier tes roasts et ne dit aucun gros mots."
 
 
@@ -91,6 +92,12 @@ class RoastActor extends Actor{
       id += 1
       val current_id = id
       gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
+    case end_msg : End =>
+      val msg = end_msg.str
+      id += 1
+      val current_id = id
+      gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
+
 
     case RoastReady(id, r) =>
       waitingRoasts += (id -> r)
