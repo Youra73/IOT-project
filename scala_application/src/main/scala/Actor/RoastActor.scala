@@ -24,7 +24,7 @@ class RoastActor extends Actor{
   var waitingRoasts = Map.empty[Int, String]
   var next = 1
   private val gemini = new GeminiClient(
-    apiKey = "",
+    apiKey = "AQ.Ab8RN6IPjevQ7SAG4uIV6D_wpD_Lh8IiBqzZkitOC6v6i46o7A",
     model = "gemini-3.5-flash-lite"
     //gemini-3.8-flash
     //gemini-3.1-flash-lite

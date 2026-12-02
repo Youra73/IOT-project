@@ -48,11 +48,12 @@ object Main {
 //    }
 
 
-    stream.push(HeartBeat(160))
+    stream.push(Temperature(40))
+    stream.push(HeartBeat(140))
     Thread.sleep(5000)
-    stream.push(HeartBeat(60))
+    stream.push(Temperature(40))
     Thread.sleep(11000)
-    stream.push(HeartBeat(30))
+    stream.push(Temperature(2))
 
     Thread.sleep(70000)
     system.terminate()
