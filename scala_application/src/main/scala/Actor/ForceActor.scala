@@ -9,6 +9,7 @@ import akka.actor._
  * Create the thread for the force actor
  * */
 class ForceActor(actorRoast : ActorRef)extends Actor{
+  var lastMsgSent = 0L
   val score = List("sol", "sol", "sol", "mib", "sib", "sol", "mib", "sib", "sol")
   var compteur = 0
 
@@ -51,7 +52,15 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
           println(compteur)
           actorRoast ! WrongNoteFormat(note, score(index), "Wrong note", compteur)
         }
-      checkIfWorth(value, note).foreach(actorRoast ! _)
+        println(s"Force reçue : $value")
+        val now = System.currentTimeMillis()
+        if((now - lastMsgSent) >= 10000) {
+          checkIfWorth(value, note).foreach(actorRoast ! _)
+          lastMsgSent = now
+        }
+        else{
+          println("Donnée ignorée : délai de 10 secondes non écoulé")
+        }
       //faudrait ajouter un cas ou on arrete la partition quand on reçoit aucune donnée pendant un certain temps (a test avec matos)
     }
 }
