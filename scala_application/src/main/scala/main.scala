@@ -47,26 +47,52 @@ object Main {
 //      case Failure(ex) => println(s"Issue with the listening : ${ex.getMessage}")
 //    }
 
+    // Thread température
+    val temperatureThread = new Thread(() => {
+      val temperatures = List(23, 24, 26, 28, 30, 32, 29, 25)
+      temperatures.foreach { temp =>
+        stream.push(Temperature(temp))
+        Thread.sleep(3000)
+      }
+    })
 
-    stream.push(Temperature(40))
-    stream.push(HeartBeat(140))
-    stream.push(Force(900.0,   "la"))
-    Thread.sleep(300)
-    stream.push(Force(900.0,   "sol"))
-    Thread.sleep(300)
-    stream.push(Force(900.0,   "sol"))
-    Thread.sleep(300)
-    stream.push(Force(900.0,   "mib"))
-    Thread.sleep(300)
-    stream.push(Force(900.0,   "sib"))
-    Thread.sleep(11000)
-    stream.push(Force(100.0,   "sol"))
-    Thread.sleep(5000)
-    stream.push(Temperature(40))
-    Thread.sleep(11000)
-    stream.push(Temperature(2))
+    // Thread heartbeat
+    val heartbeatThread = new Thread(() => {
+      val heartbeats = List(75, 80, 95, 110, 125, 100, 85, 75)
+      heartbeats.foreach { bpm =>
+        stream.push(HeartBeat(bpm))
+        Thread.sleep(2000)
+      }
+    })
 
-    Thread.sleep(70000)
+    temperatureThread.start()
+    heartbeatThread.start()
+
+    
+    for (_ <- 1 to 2) {
+      stream.push(Force(450.0, "sol"))
+      Thread.sleep(600)
+      stream.push(Force(500.0, "sol"))
+      Thread.sleep(600)
+      stream.push(Force(400.0, "la"))
+      Thread.sleep(600)
+      stream.push(Force(650.0, "mib"))
+      Thread.sleep(600)
+      stream.push(Force(700.0, "sib"))
+      Thread.sleep(600)
+      stream.push(Force(550.0, "sol"))
+      Thread.sleep(600)
+      stream.push(Force(800.0, "mib"))
+      Thread.sleep(600)
+      stream.push(Force(500.0, "do"))
+      Thread.sleep(600)
+      stream.push(Force(600.0, "sol"))
+      Thread.sleep(600)
+    }
+
+    temperatureThread.join()
+    heartbeatThread.join()
+
     system.terminate()
 
 

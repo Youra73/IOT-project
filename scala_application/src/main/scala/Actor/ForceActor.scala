@@ -40,17 +40,19 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
     def checkNote(index : Int) : Receive = {
       case Force(value, note) =>
-        if(index >= score.length){
-          compteur = 0
-          context.become(checkNote(0))
-        }
-        else if(note == score(index)){
+        if(note == score(index)){
+          println(s"Bonne note : $note")
           context.become(checkNote(index + 1))
         }
         else{
+          println(s"Mauvaise note : $note")
           compteur += 1
           println(compteur)
           actorRoast ! WrongNoteFormat(note, score(index), "Wrong note", compteur)
+          context.become(checkNote(index + 1))
+        }
+        if(index == score.length - 1){
+          context.become(checkNote(0))
         }
         println(s"Force reçue : $value")
         val now = System.currentTimeMillis()
