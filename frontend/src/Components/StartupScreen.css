@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap');
+
 .startup-screen{
     position: absolute;
     inset: 0;
@@ -9,6 +11,8 @@
     z-index: 100;
     opacity: 1;
     transition: opacity 0.8s ease-in-out;
+    flex-direction: column;
+    font-family: 'Orbitron', sans-serif;
 }
 
 
@@ -24,6 +28,7 @@
     box-shadow: 0 0 30px #9875ff;
     cursor: pointer;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
+    font-family: inherit;
 }
 
 .start-button:hover:not(:disabled){
@@ -34,4 +39,26 @@
 .startup-screen.hidden{
     opacity: 0;
     pointer-events: none;
+}
+
+.title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 1px;
+
+    color: white;
+    text-align: center;
+    margin-top: 30px;
+    padding: 10px 20px;
+
+
+    border-radius: 10px;
+
+
+
+    text-shadow:
+            0 0 5px white,
+            0 0 15px #9875ff,
+            0 0 20px #9875ff;
 }
