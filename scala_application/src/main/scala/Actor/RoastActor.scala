@@ -6,6 +6,7 @@ import AI.GeminiClient
 import akka.pattern.pipe
 import Data.EnumTemp
 import Data.EnumHeartbeat
+import Data.EnumForce
 
 
 /**
@@ -18,7 +19,7 @@ class RoastActor extends Actor{
 
   var previous_level_temp: Option[EnumTemp.Value]  = None
   var previous_heart: Option[EnumHeartbeat.Value] = None
-  var previous_pressure = None
+  var previous_pressure : Option[EnumForce.Value] = None
 
   private val gemini = new GeminiClient(
     apiKey = "",
@@ -35,7 +36,7 @@ class RoastActor extends Actor{
     "Le pouls sert à se moquer du musicien s'il est trop stressé pendant sa prestation ou tenter de le reveiller un peu si jamais il est trop calme"+
     "Finalement, le capteur de pression sert à verifier deux choses, la pression à laquelle le musicien joue (s'il joue trop fort, le piano pourrait avoir mal par exemple et s'il joue trop doucement, tu pourrais lui faire une remarque sur le fait que c'est trop doux"+
     "Le capteur de pression est aussi utilisé pour vérifié la prestation du musicien, tu recevras une valeur si jamais le musicien fait une fausse note, ton but est de le roast en conséquence"+
-    "Ton roast doit etre en français et les phrases doivent etre vraiment courtes"
+    "Ton roast doit etre en français et les phrases doivent etre vraiment courtes. En plus de cela, fait varier tes roasts."
 
 
   /**
@@ -66,21 +67,31 @@ class RoastActor extends Actor{
       val note = force_msg.note
       val level = force_msg.level
       val msg = "Le musicien a pressé la note" + note + "avec une force de" + value + "le niveau de pression est donc de : "+ level
-      gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+      if(previous_pressure != Some(level)){
+        gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+      }
+      previous_pressure = Some(level)
     case wrongnote_msg : WrongNoteFormat =>
       val note = wrongnote_msg.note
       val expected_note = wrongnote_msg.expected_note
       val wrong_note = wrongnote_msg.Wrong_note
       val counter = wrongnote_msg.compteur
+      println("pour ce roast, le compteur est à :" + counter)
       val msg = "Le musicien a pressé la note" + note + ", la note attendue était" + expected_note + "il a donc une"+ wrong_note + "son compteur de fausse note est à : "+ counter
       gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
 
+    case RoastReady(r) =>
+      println(s"Roast : $r")
+      context.become(ready)
 
-      case RoastReady(r) =>
-        println(s"Roast : $r")
-      case Status.Failure(e) =>
-        println(s"Erreur IA : ${e.getMessage}")
+    case Status.Failure(e) =>
+      println(s"Erreur IA : ${e.getMessage}")
+      context.become(ready)
+
   }
+
+
+
   //when we receive a message, we call the ready function
   override def receive: Receive = ready
 }

@@ -9,7 +9,7 @@ import akka.actor._
  * Create the thread for the force actor
  * */
 class ForceActor(actorRoast : ActorRef)extends Actor{
-  val score = List("sol", "sol", "sol", "mib", "sib", "sol")
+  val score = List("sol", "sol", "sol", "mib", "sib", "sol", "mib", "sib", "sol")
   var compteur = 0
 
   override def receive: Receive = {
@@ -39,9 +39,8 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
     def checkNote(index : Int) : Receive = {
       case Force(value, note) =>
-
-        checkIfWorth(value, note).foreach(actorRoast ! _)
         if(index >= score.length){
+          compteur = 0
           context.become(checkNote(0))
         }
         else if(note == score(index)){
@@ -49,9 +48,11 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
         }
         else{
           compteur += 1
+          println(compteur)
           actorRoast ! WrongNoteFormat(note, score(index), "Wrong note", compteur)
         }
-        //faudrait ajouter un cas ou on arrete la partition quand on reçoit aucune donnée pendant un certain temps (a test avec matos)
+      checkIfWorth(value, note).foreach(actorRoast ! _)
+      //faudrait ajouter un cas ou on arrete la partition quand on reçoit aucune donnée pendant un certain temps (a test avec matos)
     }
 }
 
