@@ -1,0 +1,37 @@
+.startup-screen{
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    opacity: 1;
+    transition: opacity 0.8s ease-in-out;
+}
+
+
+.start-button{
+    padding: 30px 100px;
+    font-size: 60px;
+    font-weight: bold;
+    letter-spacing: 8px;
+    background-color: rgba(25,15,50,0.8);
+    color: white;
+    border: 3px solid white;
+    border-radius: 15px;
+    box-shadow: 0 0 30px #9875ff;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.start-button:hover:not(:disabled){
+    transform: scale(1.1);
+    box-shadow: 0 0 60px #9875ff;
+}
+
+.startup-screen.hidden{
+    opacity: 0;
+    pointer-events: none;
+}

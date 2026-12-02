@@ -3,28 +3,22 @@ import Bar from './Components/Bar';
 import {useState, useEffect} from "react";
 import temperatureEffect from "./Components/TemperatureEffect.jsx";
 import TemperatureEffect from "./Components/TemperatureEffect.jsx";
+import StartupScreen from "./Components/StartupScreen.jsx";
 
 function App() {
-    const [position,setPosition] = useState(50);
+    const [position,setPosition] = useState(0);
     const [temperature, setTemperature] = useState("cold")
+    const [isPlaying, setIsPlaying] = useState(false);
+
     useEffect(() => {
-
+        if(!isPlaying) {
+            return ;
+        }
         const interval = setInterval(() => {
-            setPosition(previous => {
-                if(previous >50) {
-                    return Math.max(50,previous-1)
-                }
-                if(previous <50) {
-                    return Math.min(50,previous+1)
-                }
-                return 50;
-            });
-
+            setPosition(previous => Math.max(0, previous - 1));
         },500);
-
         return () => clearInterval(interval);
-
-    }, []);
+    }, [isPlaying]);
 
     function jaugeBarMoveLeft(){
         setPosition(previous => Math.max(0,previous-5));
@@ -32,8 +26,13 @@ function App() {
     function jaugeBarmoveRight(){
         setPosition(previous => Math.min(100,previous+5));
     }
-    function resetJaugeBarPosition(){
-        setPosition(50);
+    function resetJaugeBarPosition() {
+        setPosition(0);
+    }
+
+    function StartGame() {
+        setPosition(0);
+        setIsPlaying(true);
     }
 
     // TEST TEMPORAIRE DE TEMPERATURE
@@ -56,6 +55,16 @@ function App() {
     }, []);
         // fin test temperature
 
+    useEffect(() => {
+        if(isPlaying && position === 0) {
+            const timeout = setTimeout(() => {
+                setIsPlaying(false);
+            }, 30000);
+            return () => clearTimeout(timeout);
+        }
+
+    }, [position,isPlaying]);
+
     return (
         <div className="background">
 
@@ -64,16 +73,17 @@ function App() {
             <div className="performance-container">
                 <Bar position={position} />
             </div>
+            <StartupScreen  isPlaying={isPlaying} onStart={StartGame}/>
+
+
+            <button className="reset-button" onClick={resetJaugeBarPosition}  disabled={!isPlaying}> Reset </button>
+
 
             {/* à supprimer Juste Test pour la bar voir si elle bouge */}
             <div className="test-buttons">
 
                 <button onClick={jaugeBarMoveLeft}>
                     Gauche
-                </button>
-
-                <button onClick={resetJaugeBarPosition}>
-                    Reset
                 </button>
 
                 <button onClick={jaugeBarmoveRight}>

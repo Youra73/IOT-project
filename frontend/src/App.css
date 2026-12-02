@@ -17,3 +17,18 @@
     left: 5%;
     width: 90%;
 }
+
+.reset-button{
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 12px 25px;
+    font-size: 18px;
+    letter-spacing: 2px;
+    background-color: rgba(25, 15, 56, 0.8);
+    color: white;
+    border: 1px solid white;
+    border-radius: 10px;
+    cursor: pointer;
+    z-index: 20;
+}
