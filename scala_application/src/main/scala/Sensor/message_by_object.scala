@@ -16,5 +16,5 @@ object message_by_object {
   case class HeartbeatFormat(bpm: Double, level : EnumHeartbeat.Value)
   case class ForceFormat(value: Double, note: String, level : EnumForce.Value)
   case class WrongNoteFormat(note : String, expected_note : String, Wrong_note : String, compteur : Int)
-  case class RoastReady(roast: String)
+  case class RoastReady(id : Int, roast: String)
 }

@@ -48,19 +48,13 @@ object Main {
 //    }
 
 
-    stream.push(Force(400.0,   "la"))
-    Thread.sleep(300)
-    stream.push(Force(900.0,   "si"))
-    Thread.sleep(300)
-    stream.push(Force(900.0,   "sol"))
-    Thread.sleep(300)
-    stream.push(Force(900.0,   "mib"))
-    Thread.sleep(300)
-    stream.push(Force(900.0,   "sib"))
-    Thread.sleep(300)
-    stream.push(Force(900.0,   "la"))
+    stream.push(HeartBeat(160))
+    Thread.sleep(5000)
+    stream.push(HeartBeat(60))
+    Thread.sleep(11000)
+    stream.push(HeartBeat(30))
 
-    Thread.sleep(30000)
+    Thread.sleep(70000)
     system.terminate()
 
 

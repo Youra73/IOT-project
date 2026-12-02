@@ -20,12 +20,15 @@ class RoastActor extends Actor{
   var previous_level_temp: Option[EnumTemp.Value]  = None
   var previous_heart: Option[EnumHeartbeat.Value] = None
   var previous_pressure : Option[EnumForce.Value] = None
-
+  var id = 0
+  var waitingRoasts = Map.empty[Int, String]
+  var next = 1
   private val gemini = new GeminiClient(
     apiKey = "",
-    model = "gemini-3.1-flash-lite"
+    model = "gemini-3.5-flash-lite"
     //gemini-3.8-flash
     //gemini-3.1-flash-lite
+    // gemini-3.5-flash-lite
   )
 
   //Defining the prompt
@@ -36,7 +39,7 @@ class RoastActor extends Actor{
     "Le pouls sert à se moquer du musicien s'il est trop stressé pendant sa prestation ou tenter de le reveiller un peu si jamais il est trop calme"+
     "Finalement, le capteur de pression sert à verifier deux choses, la pression à laquelle le musicien joue (s'il joue trop fort, le piano pourrait avoir mal par exemple et s'il joue trop doucement, tu pourrais lui faire une remarque sur le fait que c'est trop doux"+
     "Le capteur de pression est aussi utilisé pour vérifié la prestation du musicien, tu recevras une valeur si jamais le musicien fait une fausse note, ton but est de le roast en conséquence"+
-    "Ton roast doit etre en français et les phrases doivent etre vraiment courtes. En plus de cela, fait varier tes roasts."
+    "Ton roast doit etre en français et les phrases doivent etre vraiment courtes (environ 10 mots). En plus de cela, fait varier tes roasts."
 
 
   /**
@@ -50,7 +53,9 @@ class RoastActor extends Actor{
       val level = temp_msg.level
       val msg = "Il fait actuellement" + temp + "degré," + "voici donc le ressenti du piano : "+ level
       if(previous_level_temp != Some(level)){
-        gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+        id += 1
+        val current_id = id
+        gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
       }
       previous_level_temp = Some(level)
     case heart_msg : HeartbeatFormat =>
@@ -58,7 +63,10 @@ class RoastActor extends Actor{
       val level = heart_msg.level
       val msg = "Le musicien est à" + bpm + "de bpm," + "son pouls est donc"+ level
       if(previous_heart != Some(level)){
-        gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+        id += 1
+        val current_id = id
+        println("passe ici")
+        gemini.ask(prompt, msg).map(r => RoastReady(current_id, r)).pipeTo(self)
       }
       previous_heart = Some(level)
 
@@ -68,7 +76,9 @@ class RoastActor extends Actor{
       val level = force_msg.level
       val msg = "Le musicien a pressé la note" + note + "avec une force de" + value + "le niveau de pression est donc de : "+ level
       if(previous_pressure != Some(level)){
-        gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+        id += 1
+        val current_id = id
+        gemini.ask(prompt, msg).map(r => RoastReady(current_id, r)).pipeTo(self)
       }
       previous_pressure = Some(level)
     case wrongnote_msg : WrongNoteFormat =>
@@ -78,11 +88,19 @@ class RoastActor extends Actor{
       val counter = wrongnote_msg.compteur
       println("pour ce roast, le compteur est à :" + counter)
       val msg = "Le musicien a pressé la note" + note + ", la note attendue était" + expected_note + "il a donc une"+ wrong_note + "son compteur de fausse note est à : "+ counter
-      gemini.ask(prompt, msg).map(r => RoastReady(r)).pipeTo(self)
+      id += 1
+      val current_id = id
+      gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
 
-    case RoastReady(r) =>
-      println(s"Roast : $r")
-      context.become(ready)
+    case RoastReady(id, r) =>
+      waitingRoasts += (id -> r)
+
+      while (waitingRoasts.contains(next)) {
+        println(s"Roast : ${waitingRoasts(next)}")
+
+        waitingRoasts -= next
+        next += 1
+      }
 
     case Status.Failure(e) =>
       println(s"Erreur IA : ${e.getMessage}")
