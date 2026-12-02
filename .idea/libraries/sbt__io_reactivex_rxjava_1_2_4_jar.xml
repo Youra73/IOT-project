@@ -2,11 +2,11 @@
   <library name="sbt: io.reactivex:rxjava:1.2.4:jar" type="java-imported" external-system-id="SBT">
     <properties groupId="io.reactivex" artifactId="rxjava" version="1.2.4" baseVersion="1.2.4" />
     <CLASSES>
-      <root url="jar://$USER_HOME$/AppData/Local/Coursier/cache/v1/https/repo1.maven.org/maven2/io/reactivex/rxjava/1.2.4/rxjava-1.2.4.jar!/" />
+      <root url="jar://$USER_HOME$/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/io/reactivex/rxjava/1.2.4/rxjava-1.2.4.jar!/" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>
-      <root url="jar://$USER_HOME$/AppData/Local/Coursier/cache/v1/https/repo1.maven.org/maven2/io/reactivex/rxjava/1.2.4/rxjava-1.2.4-sources.jar!/" />
+      <root url="jar://$USER_HOME$/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/io/reactivex/rxjava/1.2.4/rxjava-1.2.4-sources.jar!/" />
     </SOURCES>
   </library>
 </component>
