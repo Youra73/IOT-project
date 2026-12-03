@@ -2,11 +2,11 @@
   <library name="sbt: io.reactivex:rxscala_2.13:0.27.0:jar" type="java-imported" external-system-id="SBT">
     <properties groupId="io.reactivex" artifactId="rxscala_2.13" version="0.27.0" baseVersion="0.27.0" />
     <CLASSES>
-      <root url="jar://$USER_HOME$/AppData/Local/Coursier/cache/v1/https/repo1.maven.org/maven2/io/reactivex/rxscala_2.13/0.27.0/rxscala_2.13-0.27.0.jar!/" />
+      <root url="jar://$USER_HOME$/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/io/reactivex/rxscala_2.13/0.27.0/rxscala_2.13-0.27.0.jar!/" />
     </CLASSES>
     <JAVADOC />
     <SOURCES>
-      <root url="jar://$USER_HOME$/AppData/Local/Coursier/cache/v1/https/repo1.maven.org/maven2/io/reactivex/rxscala_2.13/0.27.0/rxscala_2.13-0.27.0-sources.jar!/" />
+      <root url="jar://$USER_HOME$/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/io/reactivex/rxscala_2.13/0.27.0/rxscala_2.13-0.27.0-sources.jar!/" />
     </SOURCES>
   </library>
 </component>

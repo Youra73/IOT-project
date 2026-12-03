@@ -1,8 +1,11 @@
-import Actor.{ForceActor, HearbeatActor, TempActor, RoastActor}
+import Actor.{ForceActor, HearbeatActor, RoastActor, TempActor}
+import DataBase.Gif.GifStore
 import Network.Communication
 import Sensor.SensorStream
 import akka.actor.{ActorSystem, Props}
-import Sensor.message_by_object.{Force, HeartBeat, Temperature}
+import rx.lang.scala.subjects.PublishSubject
+import scala.concurrent.ExecutionContext.Implicits.global
+import Network.API.HttpAPI
 
 import java.util.concurrent.Executors
 import scala.concurrent.{ExecutionContext, Future}
@@ -18,10 +21,16 @@ import scala.util.{Failure, Success}
 object Main {
   def main(args: Array[String]): Unit = {
     val system     = ActorSystem("PianoSystem")
-    val roastActor = system.actorOf(Props[RoastActor], "roastActor")
+    val roasts     = PublishSubject[String]()
+    val roastActor = system.actorOf(Props(new RoastActor(roasts)), "roastActor")
     val forceActor = system.actorOf(Props(new ForceActor(roastActor)), "forceActor")
     val tempActor  = system.actorOf(Props(new TempActor(roastActor)), "tempActor")
     val heartActor = system.actorOf(Props(new HearbeatActor(roastActor)), "heartActor")
+
+    val store = new GifStore
+    store.insert("P_H", "cryingCat.gif")
+    println(store.random("P_H"))
+    println(store.random("valeur éronnée"))
 
     val stream = new SensorStream(forceActor, tempActor, heartActor)
 
@@ -47,54 +56,27 @@ object Main {
 //      case Failure(ex) => println(s"Issue with the listening : ${ex.getMessage}")
 //    }
 
-    // Thread température
-    val temperatureThread = new Thread(() => {
-      val temperatures = List(23, 24, 26, 28, 30, 32, 29, 25)
-      temperatures.foreach { temp =>
-        stream.push(Temperature(temp))
-        Thread.sleep(3000)
-      }
-    })
+/*
+    stream.push(Force(400.0,   "la"))
+    Thread.sleep(300)
+    stream.push(Force(900.0,   "si"))
+    Thread.sleep(300)
+    stream.push(Force(900.0,   "sol"))
+    Thread.sleep(300)
+    stream.push(Force(900.0,   "mib"))
+    Thread.sleep(300)
+    stream.push(Force(900.0,   "sib"))
+    Thread.sleep(300)
+    stream.push(Force(900.0,   "la"))
 
-    // Thread heartbeat
-    val heartbeatThread = new Thread(() => {
-      val heartbeats = List(75, 80, 95, 110, 125, 100, 85, 75)
-      heartbeats.foreach { bpm =>
-        stream.push(HeartBeat(bpm))
-        Thread.sleep(2000)
-      }
-    })
+ */
 
-    temperatureThread.start()
-    heartbeatThread.start()
-
-
-    for (_ <- 1 to 2) {
-      stream.push(Force(450.0, "sol"))
-      Thread.sleep(600)
-      stream.push(Force(500.0, "sol"))
-      Thread.sleep(600)
-      stream.push(Force(400.0, "la"))
-      Thread.sleep(600)
-      stream.push(Force(650.0, "mib"))
-      Thread.sleep(600)
-      stream.push(Force(700.0, "sib"))
-      Thread.sleep(600)
-      stream.push(Force(550.0, "sol"))
-      Thread.sleep(600)
-      stream.push(Force(800.0, "mib"))
-      Thread.sleep(600)
-      stream.push(Force(500.0, "do"))
-      Thread.sleep(600)
-      stream.push(Force(600.0, "sol"))
-      Thread.sleep(600)
+    new HttpAPI(stream, roasts)(system).start(8080).onComplete {
+      case Success(binding) => println(s"HTTP server online on ${binding.localAddress}")
+      case Failure(ex)      => println(s"HTTP server failed to start : ${ex.getMessage}")
     }
 
-    temperatureThread.join()
-    heartbeatThread.join()
-
-    println("fin du concert, attente de 20 secondes")
-    Thread.sleep(20000)
+    scala.io.StdIn.readLine()
     system.terminate()
 
 

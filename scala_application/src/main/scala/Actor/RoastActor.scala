@@ -7,12 +7,13 @@ import akka.pattern.pipe
 import Data.EnumTemp
 import Data.EnumHeartbeat
 import Data.EnumForce
+import rx.lang.scala.Observer
 
 
 /**
  * Create the thread for the Roast actor
  * */
-class RoastActor extends Actor{
+class RoastActor(roasts: Observer[String]) extends Actor{
   //Uses the dispatcher as an ExecutionContext (see geminiclient) to handle asynchronous operation with a thread pool.
   import context.dispatcher
 
