@@ -2,15 +2,23 @@ package Actor
 
 import Data.EnumForce
 import Data.EnumNote
-import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat}
+import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat, End}
 import akka.actor._
+import scala.concurrent.duration._
 
 /**
  * Create the thread for the force actor
  * */
 class ForceActor(actorRoast : ActorRef)extends Actor{
+  var lastMsgSent = 0L
   val score = List("sol", "sol", "sol", "mib", "sib", "sol", "mib", "sib", "sol")
   var compteur = 0
+
+  /**
+   * Define a timeout after 10 seconds without receiving any data sensor
+   * */
+  override def preStart(): Unit =
+    context.setReceiveTimeout(20.seconds)
 
   override def receive: Receive = {
     checkNote(0)
@@ -39,20 +47,31 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
     def checkNote(index : Int) : Receive = {
       case Force(value, note) =>
-        if(index >= score.length){
-          compteur = 0
-          context.become(checkNote(0))
-        }
-        else if(note == score(index)){
+        if(note == score(index)){
+          println(s"Bonne note : $note")
           context.become(checkNote(index + 1))
         }
         else{
+          println(s"Mauvaise note : $note")
           compteur += 1
           println(compteur)
           actorRoast ! WrongNoteFormat(note, score(index), "Wrong note", compteur)
+          context.become(checkNote(index + 1))
         }
-      checkIfWorth(value, note).foreach(actorRoast ! _)
-      //faudrait ajouter un cas ou on arrete la partition quand on reçoit aucune donnée pendant un certain temps (a test avec matos)
+        if(index == score.length - 1){
+          context.become(checkNote(0))
+        }
+        println(s"Force reçue : $value")
+        val now = System.currentTimeMillis()
+        if((now - lastMsgSent) >= 10000) {
+          checkIfWorth(value, note).foreach(actorRoast ! _)
+          lastMsgSent = now
+        }
+        else{
+          println("Donnée ignorée : délai de 10 secondes non écoulé")
+        }
+      case ReceiveTimeout =>
+        actorRoast ! End("le concert est terminé")
     }
 }
 
