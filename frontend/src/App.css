@@ -5,7 +5,7 @@
     position: relative;
 }
 
-.performance-container{
+.performance-bar{
     position: absolute;
     z-index: 5;
     bottom:15%;

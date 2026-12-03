@@ -69,3 +69,32 @@
 
     cursor: pointer;
 }
+
+.gif-sur-jauge {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 175px;
+    height: 175px;
+    object-fit: contain;
+    margin-bottom: 10px;
+    pointer-events: none;
+    animation: gifFade 4s  ease forwards;
+}
+
+
+@keyframes gifFade {
+    0% {
+        opacity: 1;
+    }
+
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+
+}
