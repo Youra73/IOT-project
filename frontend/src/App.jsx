@@ -42,7 +42,7 @@ function App() {
     function jaugeBarmoveRight() {
         setPosition(previous => Math.min(100, previous + 5));
 
-        const randomIndex = Math.floor(Math.random() * gif.length);
+        const randomIndex = Math.floor(Math.random() * BDgif.length);
 
         gifCount.current++;
 
@@ -207,7 +207,7 @@ function App() {
             <RoastIAResponse key={gifObj?.id} roast={isPlaying? roast:null} pression={pression} />
 
             <div className="game-bar">
-                <Bar position={position} BDgif={isPlaying? gifObj:null}/>
+                <Bar position={position} gifObj={isPlaying? gifObj:null}/>
             </div>
 
 
