@@ -6,16 +6,24 @@ import StartupScreen from "./Components/StartupScreen.jsx";
 import HeartbeatEffect from "./Components/Heartbeateffect.jsx";
 import RoastIAResponse from "./Components/RoastIAResponse.jsx";
 
-const gif = Object.values(import.meta.glob('./assets/**/*.gif',{eager:true,import:'default'}));
+const BDgif = Object.values(import.meta.glob('./assets/**/*.gif',{eager:true,import:'default'}));
 
 function App() {
     const [position,setPosition] = useState(0);
     const [temperature, setTemperature] = useState("normal")
     const [isPlaying, setIsPlaying] = useState(false);
     const [stress, setStress] = useState("normal");
-    const [showGif, setShowGif] = useState(null);
-    const gifRef = useRef(0);
+    const [gifObj, setgifObj] = useState(null);
+    const gifCount = useRef(0);
     const [roast, setRoast] = useState(null);
+    const [pression, setPression] = useState("normal");
+    const [connected, setConnected] = useState({
+        piano: true,
+        temperature: true,
+        stress: true,
+        pression: true,
+        arduino: true
+    });
 
     // Roast IA Response à supprimer
     const roasts = [
@@ -36,11 +44,11 @@ function App() {
 
         const randomIndex = Math.floor(Math.random() * gif.length);
 
-        gifRef.current++;
+        gifCount.current++;
 
-        setShowGif({
-            src: gif[randomIndex],
-            id: gifRef.current
+        setgifObj({
+            src: BDgif[randomIndex],
+            id: gifCount.current
         });
 
         // TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
@@ -55,10 +63,12 @@ function App() {
         setPosition(0);
     }
 
-    function StartGame() {
+    function StartTheGame() {
         setPosition(0);
         setIsPlaying(true);
-        setShowGif(null);
+        setgifObj(null);
+        setRoast(null);
+        setPression("normal");
     }
 
     useEffect(() => {
@@ -71,7 +81,7 @@ function App() {
         return () => clearInterval(interval);
     }, [isPlaying]);
 
-    // TEST TEMPORAIRE DE TEMPERATURE
+    // test temporaire de température
     useEffect(() => {
 
         const temperatures = ["cold", "normal", "hot", "normal"];
@@ -91,7 +101,7 @@ function App() {
     }, []);
         // fin test temperature
 
-    // TEST TEMPORAIRE DE STRESS
+    // test temporaire de stress
     useEffect(() => {
         const stressLevels = ["normal", "stressed", "normal","bradycardia"];
 
@@ -106,6 +116,25 @@ function App() {
     },[]);
     // fin test stress
 
+    // test temporaire de pression
+    useEffect(() => {
+
+        const pressions = ["normal", "appuyer_fortement"];
+
+        let index = 0;
+
+        const interval = setInterval(() => {
+
+            index = (index + 1) % pressions.length;
+
+            setPression(pressions[index]);
+
+        }, 3000);
+
+        return () => clearInterval(interval);
+
+    }, []);
+    // fin test pression
 
     useEffect(() => {
         if(isPlaying && position === 0) {
@@ -119,15 +148,52 @@ function App() {
 
 
     useEffect(() => {
-        if(showGif === null) {
+        if(gifObj === null) {
             return;
         }
         const timeout = setTimeout(() => {
-            setShowGif(null);
+            setgifObj(null);
             setRoast(null);
         }, 4000);
         return () => clearTimeout(timeout);
-    }, [showGif]);
+    }, [gifObj]);
+
+    useEffect(() => {
+
+        if (connected.piano === false) {
+            alert("Le piano est/a été déconnecté ou un problème est survenu avec le piano");
+        }
+        if (connected.temperature === false) {
+            alert("Le capteur de température est/a été déconnecté ou un problème est survenu avec le capteur de température");
+        }
+        if (connected.stress === false) {
+            alert("Le capteur cardiaque est/a été déconnecté ou un problème est survenu avec le capteur cardiaque");
+        }
+        if (connected.pression === false) {
+            alert("Le capteur de pression est/a été déconnecté ou un problème est survenu avec le capteur de pression");
+        }
+        if (connected.arduino === false) {
+            alert("L'Arduino est/a été déconnecté ou un problème est survenu avec l'Arduino");
+        }
+    }, [connected]);
+
+    // test temporaire de déconnexion du piano à supprimer
+    useEffect(() => {
+
+        const timeout = setTimeout(() => {
+
+            setConnected(previous => ({
+                ...previous,
+                piano: false
+            }));
+
+        }, 5000);
+
+        return () => clearTimeout(timeout);
+
+    }, []);
+// fin Test temporaire de déconnexion du piano à supprimer
+
 
     //**********************************
     // partie Return du composant App
@@ -137,11 +203,11 @@ function App() {
 
             <TemperatureEffect temperature={isPlaying? temperature:"normal"}/>
             <HeartbeatEffect stress={isPlaying? stress:"inactive"} />
-            <StartupScreen  isPlaying={isPlaying} onStart={StartGame}/>
-            <RoastIAResponse key={showGif?.id} roast={isPlaying? roast:null} />
+            <StartupScreen  isPlaying={isPlaying} onStart={StartTheGame}/>
+            <RoastIAResponse key={gifObj?.id} roast={isPlaying? roast:null} pression={pression} />
 
-            <div className="performance-bar">
-                <Bar position={position} gif={isPlaying? showGif:null}/>
+            <div className="game-bar">
+                <Bar position={position} BDgif={isPlaying? gifObj:null}/>
             </div>
 
 
@@ -160,11 +226,9 @@ function App() {
                     Droite
                 </button>
                 {/* à supprimer Juste Test pour la bar voir si elle bouge */}
-
-
                 <span>{position}%</span>
-
             </div>
+            {/* à supprimer Juste Test pour la bar voir si elle bouge */}
         </div>
     );
 }

@@ -36,7 +36,7 @@
     box-shadow: 0 0 60px #9875ff;
 }
 
-.startup-screen.hidden{
+.startup-screen.disparait{
     opacity: 0;
     pointer-events: none;
 }

@@ -3,32 +3,29 @@
     top: 25%;
     left: 50%;
     transform: translateX(-50%);
-
     width: max-content;
     max-width: 70%;
-
     padding: 20px 35px;
-
     background-color: rgba(25, 15, 50, 0.85);
     border: 2px solid white;
     border-radius: 20px;
-
     color: white;
     font-family: 'Orbitron', sans-serif;
     font-size: 22px;
     text-align: center;
-
     box-shadow: 0 0 25px #9875ff;
     text-shadow: 0 0 8px #9875ff;
-
     z-index: 15;
     pointer-events: none;
-
     animation: roastFade 4s ease forwards;
 }
 
 @keyframes roastFade {
-    0%, 75% {
+    0% {
+        opacity: 1;
+    }
+
+    75% {
         opacity: 1;
     }
 
@@ -54,4 +51,23 @@
 
 .roast-bubble p {
     margin: 0;
+}
+
+.roast-bubble.appuyer_fortement {
+    animation: roastFade 4s ease forwards,
+    shakeBubble 0.6s ease-in-out infinite;
+}
+
+@keyframes shakeBubble {
+    0%, 100% {
+        transform: translateX(-50%);
+    }
+
+    25% {
+        transform: translateX(calc(-50% - 25px));
+    }
+
+    75% {
+        transform: translateX(calc(-50% + 25px));
+    }
 }

@@ -5,7 +5,7 @@
     position: relative;
 }
 
-.performance-bar{
+.game-bar{
     position: absolute;
     z-index: 5;
     bottom:15%;
