@@ -22,9 +22,9 @@ class PlayMusic {
     }
 
     val midi_note = note match {
-      case "sol" => 67
-      case "mi_b"   => 63
-      case "si_b"   => 70
+      case "Sol" => 67
+      case "Mi_b"   => 63
+      case "Si_b"   => 70
       case _        => -1
     }
     if (midi_note != -1){
