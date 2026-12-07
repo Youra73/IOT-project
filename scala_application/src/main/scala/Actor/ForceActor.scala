@@ -5,6 +5,7 @@ import Data.EnumNote
 import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat, End}
 import akka.actor._
 import scala.concurrent.duration._
+import Music.PlayMusic
 
 /**
  * Create the thread for the force actor

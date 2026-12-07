@@ -8,7 +8,12 @@ class PlayMusic {
   val channel = synthetiser.getChannels()(0)
 
 
-
+  /**
+   * Play the sound of the note
+   *
+   * @param note : Which note is played
+   * @param intensity : The intensity of the played notes
+   * */
   def playNote(note : String, intensity : String): Unit = {
     val velocity = intensity match {
       case "Soft pressure" => 40
