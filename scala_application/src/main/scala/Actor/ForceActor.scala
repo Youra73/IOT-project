@@ -11,7 +11,7 @@ import scala.concurrent.duration._
  * */
 class ForceActor(actorRoast : ActorRef)extends Actor{
   var lastMsgSent = 0L
-  val score = List("sol", "sol", "sol", "mib", "sib", "sol", "mib", "sib", "sol")
+  val score = List("Sol", "Sol", "Sol", "Mi_b", "Si_b", "Sol", "Mi_b", "Si_b", "Sol")
   var compteur = 0
 
   /**
@@ -48,28 +48,24 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
     def checkNote(index : Int) : Receive = {
       case Force(value, note) =>
         if(note == score(index)){
-          println(s"Bonne note : $note")
           context.become(checkNote(index + 1))
         }
         else{
-          println(s"Mauvaise note : $note")
-          compteur += 1
-          println(compteur)
-          actorRoast ! WrongNoteFormat(note, score(index), "Wrong note", compteur)
+          actorRoast ! WrongNoteFormat(value.toInt, note, score(index), "Wrong note")
           context.become(checkNote(index + 1))
         }
         if(index == score.length - 1){
           context.become(checkNote(0))
         }
-        println(s"Force reçue : $value")
+        
         val now = System.currentTimeMillis()
         if((now - lastMsgSent) >= 10000) {
           checkIfWorth(value, note).foreach(actorRoast ! _)
           lastMsgSent = now
         }
-        else{
-          println("Donnée ignorée : délai de 10 secondes non écoulé")
-        }
+        //else{
+        //  println("Donnée ignorée : délai de 10 secondes non écoulé")
+        //}
       case ReceiveTimeout =>
         actorRoast ! End("le concert est terminé")
     }

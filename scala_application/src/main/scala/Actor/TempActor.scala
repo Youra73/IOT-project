@@ -17,9 +17,9 @@ class TempActor(actorRoast : ActorRef) extends Actor{
         checkIfWorth(value).foreach(v => actorRoast ! v )
         lastMsgSent = now
       }
-      else{
-        println("Donnée ignorée : délai de 10 secondes non écoulé")
-      }
+      //else{
+      //  println("Donnée ignorée : délai de 10 secondes non écoulé")
+      //}
   }
 
   /**

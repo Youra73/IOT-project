@@ -22,6 +22,7 @@ class RoastActor(roasts: Observer[String]) extends Actor{
   var previous_heart: Option[EnumHeartbeat.Value] = None
   var previous_pressure : Option[EnumForce.Value] = None
   var id = 0
+  var counter = 0
   var waitingRoasts = Map.empty[Int, String]
   var next = 1
   private val gemini = new GeminiClient(
@@ -67,7 +68,6 @@ class RoastActor(roasts: Observer[String]) extends Actor{
       if(previous_heart != Some(level)){
         id += 1
         val current_id = id
-        println("passe ici")
         gemini.ask(prompt, msg).map(r => RoastReady(current_id, r)).pipeTo(self)
       }
       previous_heart = Some(level)
@@ -84,15 +84,18 @@ class RoastActor(roasts: Observer[String]) extends Actor{
       }
       previous_pressure = Some(level)
     case wrongnote_msg : WrongNoteFormat =>
-      val note = wrongnote_msg.note
-      val expected_note = wrongnote_msg.expected_note
-      val wrong_note = wrongnote_msg.Wrong_note
-      val counter = wrongnote_msg.compteur
-      println("pour ce roast, le compteur est à :" + counter)
-      val msg = "Le musicien a pressé la note" + note + ", la note attendue était" + expected_note + "il a donc une"+ wrong_note + "son compteur de fausse note est à : "+ counter
-      id += 1
-      val current_id = id
-      gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
+      if (wrongnote_msg.value >= 40){
+        counter+=1
+        println(s"Mauvaise note : wrongnote_msg.note")
+        val note = wrongnote_msg.note
+        val expected_note = wrongnote_msg.expected_note
+        val wrong_note = wrongnote_msg.Wrong_note
+        println("pour ce roast, le compteur est à :" + counter)
+        val msg = "Le musicien a pressé la note" + note + ", la note attendue était" + expected_note + "il a donc une"+ wrong_note + "son compteur de fausse note est à : "+ counter
+        id += 1
+        val current_id = id
+        gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
+      }
     case end_msg : End =>
       val msg = end_msg.str
       id += 1
