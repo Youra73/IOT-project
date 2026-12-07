@@ -25,8 +25,12 @@ class RoastActor(roasts: Observer[String]) extends Actor{
   var counter = 0
   var waitingRoasts = Map.empty[Int, String]
   var next = 1
+  var temperature_dico = ujson.Obj()
+  var heartbeat_dico = ujson.Obj()
+  var pressure_dico = ujson.Obj()
+  var counter_dico = ujson.Obj()
   private val gemini = new GeminiClient(
-    apiKey = "",
+    apiKey = "AQ.Ab8RN6IPjevQ7SAG4uIV6D_wpD_Lh8IiBqzZkitOC6v6i46o7A",
     model = "gemini-3.5-flash-lite"
     //gemini-3.8-flash
     //gemini-3.1-flash-lite
@@ -55,6 +59,12 @@ class RoastActor(roasts: Observer[String]) extends Actor{
       val temp = temp_msg.temp
       val level = temp_msg.level
       val msg = "Il fait actuellement" + temp + "degré," + "voici donc le ressenti du piano : "+ level
+      temperature_dico = ujson.Obj(
+        "type" -> "temperature",
+        "value" -> temp_msg.temp,
+        "level" -> temp_msg.level.toString,
+        "roast" -> msg
+      )
       if(previous_level_temp != Some(level)){
         id += 1
         val current_id = id
@@ -65,6 +75,12 @@ class RoastActor(roasts: Observer[String]) extends Actor{
       val bpm = heart_msg.bpm
       val level = heart_msg.level
       val msg = "Le musicien est à" + bpm + "de bpm," + "son pouls est donc"+ level
+      heartbeat_dico = ujson.Obj(
+        "type" -> "heartbeat",
+        "value" -> heart_msg.bpm,
+        "level" -> heart_msg.level.toString,
+        "roast" -> msg
+      )
       if(previous_heart != Some(level)){
         id += 1
         val current_id = id
@@ -77,6 +93,12 @@ class RoastActor(roasts: Observer[String]) extends Actor{
       val note = force_msg.note
       val level = force_msg.level
       val msg = "Le musicien a pressé la note" + note + "avec une force de" + value + "le niveau de pression est donc de : "+ level
+      pressure_dico = ujson.Obj(
+        "type" -> "Force",
+        "value" -> force_msg.value,
+        "level" -> force_msg.level.toString,
+        "roast" -> msg
+      )
       if(previous_pressure != Some(level)){
         id += 1
         val current_id = id
@@ -92,6 +114,11 @@ class RoastActor(roasts: Observer[String]) extends Actor{
         val wrong_note = wrongnote_msg.Wrong_note
         println("pour ce roast, le compteur est à :" + counter)
         val msg = "Le musicien a pressé la note" + note + ", la note attendue était" + expected_note + "il a donc une"+ wrong_note + "son compteur de fausse note est à : "+ counter
+        counter_dico = ujson.Obj(
+          "type" -> "Counter",
+          "value" -> counter,
+          "roast" -> msg
+        )
         id += 1
         val current_id = id
         gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
