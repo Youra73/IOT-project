@@ -8,11 +8,12 @@ import Data.EnumTemp
 import Data.EnumHeartbeat
 import Data.EnumForce
 
+import rx.lang.scala.Subject
 
 /**
  * Create the thread for the Roast actor
  * */
-class RoastActor extends Actor{
+class RoastActor(roasts: Subject[String]) extends Actor{
   //Uses the dispatcher as an ExecutionContext (see geminiclient) to handle asynchronous operation with a thread pool.
   import context.dispatcher
 
@@ -82,6 +83,7 @@ class RoastActor extends Actor{
 
     case RoastReady(r) =>
       println(s"Roast : $r")
+      roasts.onNext(r)
       context.become(ready)
 
     case Status.Failure(e) =>

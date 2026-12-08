@@ -2,7 +2,7 @@ package Actor
 
 import Data.EnumForce
 import Data.EnumNote
-import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat}
+import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat, StartSession, StopSession}
 import akka.actor._
 
 /**
@@ -10,10 +10,14 @@ import akka.actor._
  * */
 class ForceActor(actorRoast : ActorRef)extends Actor{
   val score = List("sol", "sol", "sol", "mib", "sib", "sol", "mib", "sib", "sol")
-  var compteur = 0
 
   override def receive: Receive = {
-    checkNote(0)
+    waiting
+  }
+
+  def waiting: Receive = {
+    case StartSession => context.become(checkNote(0, 0))
+    case _: Force => ()
   }
 
   /**
@@ -35,24 +39,20 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * Check if the played note matched the expected note
    *
    * @param index : index of the score list
+   * @param compteur : number of wrong notes
    * @return a Receive that sends a WrongNoteFormat message to the RoastActor if the note is incorrect
    * */
-    def checkNote(index : Int) : Receive = {
+    def checkNote(index : Int, compteur: Int) : Receive = {
       case Force(value, note) =>
-        if(index >= score.length){
-          compteur = 0
-          context.become(checkNote(0))
+        checkIfWorth(value, note).foreach(actorRoast ! _)
+        if(note == score(index)){
+          if (index + 1 >= score.length) context.become(waiting)
+          else context.become(checkNote(index + 1, compteur))
+        } else {
+          actorRoast ! WrongNoteFormat(note, score(index), "Wrong note", compteur + 1)
+          context.become(checkNote(index, compteur + 1))
         }
-        else if(note == score(index)){
-          context.become(checkNote(index + 1))
-        }
-        else{
-          compteur += 1
-          println(compteur)
-          actorRoast ! WrongNoteFormat(note, score(index), "Wrong note", compteur)
-        }
-      checkIfWorth(value, note).foreach(actorRoast ! _)
-      //faudrait ajouter un cas ou on arrete la partition quand on reçoit aucune donnée pendant un certain temps (a test avec matos)
+      case StopSession => context.become(waiting)
+      case StartSession => context.become(checkNote(0,0))
     }
 }
-

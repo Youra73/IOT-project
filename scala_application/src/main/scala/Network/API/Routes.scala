@@ -11,9 +11,10 @@ import akka.stream.scaladsl.Source
 import akka.http.scaladsl.server.Route
 
 import scala.concurrent.duration.DurationInt
-import scala.util.{Failure, Success}
+import scala.util.{Failure, Success, Try}
 
-class Routes(stream: SensorStream, roastSource: Source[String, NotUsed], history: () => Vector[String]) {
+class Routes(stream: SensorStream, roastSource: Source[String, NotUsed], history: () => Vector[String], 
+            auth: Auth, onStart: () => Unit, onStop: () => Unit) {
 
   val routesSensor : Route= {
     path("sensor") {
@@ -60,4 +61,28 @@ class Routes(stream: SensorStream, roastSource: Source[String, NotUsed], history
         }
     }
   }
+
+  val routesAuth: Route =
+    // POST api/login : password ->  token
+    path("login") {
+      post {
+        entity(as[String]) { body =>
+          Try(ujson.read(body)("password").str).toOption.flatMap(auth.login) match {
+            case Some(token) => complete(HttpEntity(ContentTypes.`application/json`, ujson.Obj("token" -> token).render()))
+            case None => complete(StatusCodes.Unauthorized)
+          }
+
+        }
+      }
+    } ~
+    pathPrefix("session") {
+      optionalHeaderValueByName("Authorization") {
+        case Some(header) if auth.isValid(header .stripPrefix("Bearer ")) =>
+          path("start") { post { onStart(); complete(StatusCodes.OK)}} ~
+          path("stop") {post {onStop(); complete(StatusCodes.OK)}}
+        
+        case _ =>
+          complete(StatusCodes.Unauthorized)
+      }
+    }
 }
