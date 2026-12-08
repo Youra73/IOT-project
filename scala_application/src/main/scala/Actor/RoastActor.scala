@@ -109,19 +109,17 @@ class RoastActor(roasts: Observer[String]) extends Actor{
       if (wrongnote_msg.value >= 40){
         counter+=1
         println(s"Mauvaise note : wrongnote_msg.note")
-        val note = wrongnote_msg.note
-        val expected_note = wrongnote_msg.expected_note
-        val wrong_note = wrongnote_msg.Wrong_note
-        println("pour ce roast, le compteur est à :" + counter)
-        val msg = "Le musicien a pressé la note" + note + ", la note attendue était" + expected_note + "il a donc une"+ wrong_note + "son compteur de fausse note est à : "+ counter
-        counter_dico = ujson.Obj(
-          "type" -> "Counter",
-          "value" -> counter,
-          "roast" -> msg
-        )
-        id += 1
-        val current_id = id
-        gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
+        if (counter % 3 == 0) {
+          val note = wrongnote_msg.note
+          val expected_note = wrongnote_msg.expected_note
+          val wrong_note = wrongnote_msg.Wrong_note
+          println("pour ce roast, le compteur est à :" + counter)
+          val msg = "Le musicien a pressé la note" + note + ", la note attendue était" + expected_note + "il a donc une"+ wrong_note + "son compteur de fausse note est à : "+ counter
+          
+          id += 1
+          val current_id = id
+          gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
+        }
       }
     case end_msg : End =>
       val msg = end_msg.str
@@ -132,13 +130,8 @@ class RoastActor(roasts: Observer[String]) extends Actor{
 
     case RoastReady(id, r) =>
       waitingRoasts += (id -> r)
-
-      while (waitingRoasts.contains(next)) {
-        println(s"Roast : ${waitingRoasts(next)}")
-
-        waitingRoasts -= next
-        next += 1
-      }
+      println("add a roast to queue")
+      println(s"Roast : ${r}")
 
     case Status.Failure(e) =>
       println(s"Erreur IA : ${e.getMessage}")
