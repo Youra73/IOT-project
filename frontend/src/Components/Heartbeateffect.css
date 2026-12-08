@@ -1,0 +1,68 @@
+.heartbeat-effect {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    background-image: url('../assets/background4.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    animation-name: heartbeat;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+
+    pointer-events: none;
+}
+
+
+.heartbeat-effect.bradycardia {
+    animation-duration: 2s;
+    --intensity: 1.015;
+    --brightness: 1.04;
+}
+
+.heartbeat-effect.normal {
+    animation-duration: 1.3s;
+    --intensity: 1.025;
+    --brightness: 1.09;
+}
+
+.heartbeat-effect.stressed {
+    animation-duration: 0.9s;
+    --intensity: 1.045;
+    --brightness: 1.15;
+}
+
+.heartbeat-effect.inactive {
+    animation: none;
+    transform: scale(1);
+    filter: brightness(1);
+}
+
+@keyframes heartbeat {
+    0% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+
+    10% {
+        transform: scale(var(--intensity));
+        filter: brightness(var(--brightness));
+    }
+
+    20% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+
+    32% {
+        transform: scale(var(--intensity));
+        filter: brightness(var(--brightness));
+    }
+
+    45%, 100% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+}

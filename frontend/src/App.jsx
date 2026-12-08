@@ -1,14 +1,75 @@
 import './App.css';
 import Bar from './Components/Bar';
-import {useState, useEffect} from "react";
-import temperatureEffect from "./Components/TemperatureEffect.jsx";
+import {useState, useEffect,useRef} from "react";
 import TemperatureEffect from "./Components/TemperatureEffect.jsx";
 import StartupScreen from "./Components/StartupScreen.jsx";
+import HeartbeatEffect from "./Components/Heartbeateffect.jsx";
+import RoastIAResponse from "./Components/RoastIAResponse.jsx";
+
+const BDgif = Object.values(import.meta.glob('./assets/**/*.gif',{eager:true,import:'default'}));
 
 function App() {
     const [position,setPosition] = useState(0);
-    const [temperature, setTemperature] = useState("cold")
+    const [temperature, setTemperature] = useState("normal")
     const [isPlaying, setIsPlaying] = useState(false);
+    const [stress, setStress] = useState("normal");
+    const [gifObj, setgifObj] = useState(null);
+    const gifCount = useRef(0);
+    const [roast, setRoast] = useState(null);
+    const [pression, setPression] = useState("normal");
+    const [connected, setConnected] = useState({
+        piano: true,
+        temperature: true,
+        stress: true,
+        pression: true,
+        arduino: true
+    });
+
+    // Roast IA Response à supprimer
+    const roasts = [
+        "Même le silence aurait été plus mélodieux !",
+        "Le piano mérite des excuses.",
+        "Tu joues du piano ou tu testes sa résistance ?",
+        "Beethoven vient de retirer son casque.",
+        "Les fausses notes sont offertes aujourd'hui ?"
+    ];
+    // fin Roast IA Response à supprimer
+
+    // fonction bouger jauge test qui seront supprimer lors du jeu final
+    function jaugeBarMoveLeft(){
+        setPosition(previous => Math.max(0,previous-5));
+    }
+    function jaugeBarmoveRight() {
+        setPosition(previous => Math.min(100, previous + 5));
+
+        const randomIndex = Math.floor(Math.random() * BDgif.length);
+
+        gifCount.current++;
+
+        setgifObj({
+            src: BDgif[randomIndex],
+            id: gifCount.current
+        });
+
+        // TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
+        const randomRoastIndex = Math.floor(Math.random() * roasts.length);
+        setRoast(roasts[randomRoastIndex]);
+        // fin TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
+    }
+    // fin fonction test jauge bouger
+
+
+    function resetJaugeBarPosition() {
+        setPosition(0);
+    }
+
+    function StartTheGame() {
+        setPosition(0);
+        setIsPlaying(true);
+        setgifObj(null);
+        setRoast(null);
+        setPression("normal");
+    }
 
     useEffect(() => {
         if(!isPlaying) {
@@ -20,22 +81,7 @@ function App() {
         return () => clearInterval(interval);
     }, [isPlaying]);
 
-    function jaugeBarMoveLeft(){
-        setPosition(previous => Math.max(0,previous-5));
-    }
-    function jaugeBarmoveRight(){
-        setPosition(previous => Math.min(100,previous+5));
-    }
-    function resetJaugeBarPosition() {
-        setPosition(0);
-    }
-
-    function StartGame() {
-        setPosition(0);
-        setIsPlaying(true);
-    }
-
-    // TEST TEMPORAIRE DE TEMPERATURE
+    // test temporaire de température
     useEffect(() => {
 
         const temperatures = ["cold", "normal", "hot", "normal"];
@@ -48,12 +94,47 @@ function App() {
 
             setTemperature(temperatures[index]);
 
-        }, 5000);
+        }, 3000);
 
         return () => clearInterval(interval);
 
     }, []);
         // fin test temperature
+
+    // test temporaire de stress
+    useEffect(() => {
+        const stressLevels = ["normal", "stressed", "normal","bradycardia"];
+
+        let index = 0;
+
+        const interval = setInterval(() => {
+            index = (index + 1) % stressLevels.length;
+            setStress(stressLevels[index]);
+        }, 7000);
+
+        return () => clearInterval(interval);
+    },[]);
+    // fin test stress
+
+    // test temporaire de pression
+    useEffect(() => {
+
+        const pressions = ["normal", "appuyer_fortement"];
+
+        let index = 0;
+
+        const interval = setInterval(() => {
+
+            index = (index + 1) % pressions.length;
+
+            setPression(pressions[index]);
+
+        }, 3000);
+
+        return () => clearInterval(interval);
+
+    }, []);
+    // fin test pression
 
     useEffect(() => {
         if(isPlaying && position === 0) {
@@ -65,15 +146,70 @@ function App() {
 
     }, [position,isPlaying]);
 
+
+    useEffect(() => {
+        if(gifObj === null) {
+            return;
+        }
+        const timeout = setTimeout(() => {
+            setgifObj(null);
+            setRoast(null);
+        }, 4000);
+        return () => clearTimeout(timeout);
+    }, [gifObj]);
+
+    useEffect(() => {
+
+        if (connected.piano === false) {
+            alert("Le piano est/a été déconnecté ou un problème est survenu avec le piano");
+        }
+        if (connected.temperature === false) {
+            alert("Le capteur de température est/a été déconnecté ou un problème est survenu avec le capteur de température");
+        }
+        if (connected.stress === false) {
+            alert("Le capteur cardiaque est/a été déconnecté ou un problème est survenu avec le capteur cardiaque");
+        }
+        if (connected.pression === false) {
+            alert("Le capteur de pression est/a été déconnecté ou un problème est survenu avec le capteur de pression");
+        }
+        if (connected.arduino === false) {
+            alert("L'Arduino est/a été déconnecté ou un problème est survenu avec l'Arduino");
+        }
+    }, [connected]);
+
+    // test temporaire de déconnexion du piano à supprimer
+    useEffect(() => {
+
+        const timeout = setTimeout(() => {
+
+            setConnected(previous => ({
+                ...previous,
+                piano: false
+            }));
+
+        }, 5000);
+
+        return () => clearTimeout(timeout);
+
+    }, []);
+// fin Test temporaire de déconnexion du piano à supprimer
+
+
+    //**********************************
+    // partie Return du composant App
+    //**********************************
     return (
         <div className="background">
 
-            <TemperatureEffect temperature={temperature}/>
+            <TemperatureEffect temperature={isPlaying? temperature:"normal"}/>
+            <HeartbeatEffect stress={isPlaying? stress:"inactive"} />
+            <StartupScreen  isPlaying={isPlaying} onStart={StartTheGame}/>
+            <RoastIAResponse key={gifObj?.id} roast={isPlaying? roast:null} pression={pression} />
 
-            <div className="performance-container">
-                <Bar position={position} />
+            <div className="game-bar">
+                <Bar position={position} gifObj={isPlaying? gifObj:null}/>
             </div>
-            <StartupScreen  isPlaying={isPlaying} onStart={StartGame}/>
+
 
 
             <button className="reset-button" onClick={resetJaugeBarPosition}  disabled={!isPlaying}> Reset </button>
@@ -82,17 +218,17 @@ function App() {
             {/* à supprimer Juste Test pour la bar voir si elle bouge */}
             <div className="test-buttons">
 
-                <button onClick={jaugeBarMoveLeft}>
+                <button onClick={jaugeBarMoveLeft}  disabled={!isPlaying}>
                     Gauche
                 </button>
 
-                <button onClick={jaugeBarmoveRight}>
+                <button onClick={jaugeBarmoveRight} disabled={!isPlaying}>
                     Droite
                 </button>
-
+                {/* à supprimer Juste Test pour la bar voir si elle bouge */}
                 <span>{position}%</span>
-
             </div>
+            {/* à supprimer Juste Test pour la bar voir si elle bouge */}
         </div>
     );
 }
