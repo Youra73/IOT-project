@@ -10,3 +10,4 @@ scala_application/project/target/config-classes/$Wrap77f7a8de5d$.class
 *.log
 .DS_Store
 scala_application/.bsp/sbt.json
+/.idea
