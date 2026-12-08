@@ -11,7 +11,6 @@ import Music.PlayMusic
  * Create the thread for the force actor
  * */
 class ForceActor(actorRoast : ActorRef)extends Actor{
-  var lastMsgSent = 0L
   val score = List("Sol", "Sol", "Sol", "Mi_b", "Si_b", "Sol", "Mi_b", "Si_b", "Sol")
   val musicplayer = new PlayMusic()
 
@@ -37,7 +36,6 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
     value match {
       case finalVal if finalVal <= 200 =>
         Some(ForceFormat(value, note, EnumForce.soft))
-
 
       case finalVal if finalVal >= 600 =>
         Some(ForceFormat(value, note, EnumForce.hard))
@@ -69,21 +67,18 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
           context.become(checkNote(index + 1))
         }
         else{
-          actorRoast ! WrongNoteFormat(value.toInt, note, score(index), "Wrong note")
+          val pressure =
+            if (value <= 200) "Soft pressure"
+            else if (value >= 600) "Hard pressure"
+            else "Normal pressure"
+
+          actorRoast ! WrongNoteFormat(pressure, note, score(index), "Wrong note")
           context.become(checkNote(index + 1))
         }
         if(index == score.length - 1){
           context.become(checkNote(0))
         }
-        
-        val now = System.currentTimeMillis()
-        if((now - lastMsgSent) >= 10000) {
-          checkIfWorth(value, note).foreach(actorRoast ! _)
-          lastMsgSent = now
-        }
-        //else{
-        //  println("Donnée ignorée : délai de 10 secondes non écoulé")
-        //}
+
       case ReceiveTimeout =>
         actorRoast ! End("le concert est terminé")
     }
