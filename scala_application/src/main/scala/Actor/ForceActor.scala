@@ -5,6 +5,7 @@ import Data.EnumNote
 import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat, End}
 import akka.actor._
 import scala.concurrent.duration._
+import Music.PlayMusic
 
 /**
  * Create the thread for the force actor
@@ -12,7 +13,7 @@ import scala.concurrent.duration._
 class ForceActor(actorRoast : ActorRef)extends Actor{
   var lastMsgSent = 0L
   val score = List("Sol", "Sol", "Sol", "Mi_b", "Si_b", "Sol", "Mi_b", "Si_b", "Sol")
-  var compteur = 0
+  val musicplayer = new PlayMusic()
 
   /**
    * Define a timeout after 10 seconds without receiving any data sensor
@@ -34,11 +35,16 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
   def checkIfWorth(value : Double, note:String) : Option[ForceFormat] = {
     value match {
-      case finalVal if finalVal <= 200 => Some(ForceFormat(value, note, EnumForce.soft))
-      case finalVal if finalVal >= 600 => Some(ForceFormat(value, note, EnumForce.hard))
+      case finalVal if finalVal <= 200 =>
+        Some(ForceFormat(value, note, EnumForce.soft))
+
+
+      case finalVal if finalVal >= 600 =>
+        Some(ForceFormat(value, note, EnumForce.hard))
       case _ => None
     }
   }
+
   /**
    * Check if the played note matched the expected note
    *
@@ -47,6 +53,18 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
     def checkNote(index : Int) : Receive = {
       case Force(value, note) =>
+        if (value <= 200) {
+          println("On passe bien dans le son")
+          musicplayer.playNote(note, "Soft pressure")
+        }
+        else if (value >= 600) {
+          println("On passe bien dans le son")
+          musicplayer.playNote(note, "Hard pressure")
+        }
+        else{
+          musicplayer.playNote(note, "/")
+        }
+
         if(note == score(index)){
           context.become(checkNote(index + 1))
         }
