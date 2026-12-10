@@ -40,26 +40,26 @@ function App() {
     // fin Roast IA Response à supprimer
 
     // fonction bouger jauge test qui seront supprimer lors du jeu final
-    function jaugeBarMoveLeft(){
-        setPosition(previous => Math.max(0,previous- 15));
-    }
-    function jaugeBarmoveRight() {
-        setPosition(previous => Math.min(100, previous + 15));
+    // function jaugeBarMoveLeft(){
+    //     setPosition(previous => Math.max(0,previous- 15));
+    // }
+    // function jaugeBarmoveRight() {
+    //     setPosition(previous => Math.min(100, previous + 15));
 
-        const randomIndex = Math.floor(Math.random() * BDgif.length);
+        // const randomIndex = Math.floor(Math.random() * BDgif.length);
+        //
+        // gifCount.current++;
+        //
+        // setgifObj({
+        //     src: BDgif[randomIndex],
+        //     id: gifCount.current
+        // });
 
-        gifCount.current++;
-
-        setgifObj({
-            src: BDgif[randomIndex],
-            id: gifCount.current
-        });
-
-        // TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
-        const randomRoastIndex = Math.floor(Math.random() * roasts.length);
-        setRoast(roasts[randomRoastIndex]);
-        // fin TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
-    }
+    //     // TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
+    //     const randomRoastIndex = Math.floor(Math.random() * roasts.length);
+    //     setRoast(roasts[randomRoastIndex]);
+    //     // fin TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
+    // }
     // fin fonction test jauge bouger
 
 
@@ -95,6 +95,7 @@ function App() {
 
     useEffect(() => {
         const stop = listenRoasts((newRoast) => {
+            setPosition(previous => Math.min(100, previous + 30));
             const randomIndex = Math.floor(Math.random() * BDgif.length);
             gifCount.current++;
             setgifObj({ src: BDgif[randomIndex], id: gifCount.current });
@@ -186,7 +187,7 @@ function App() {
         const timeout = setTimeout(() => {
             setgifObj(null);
             setRoast(null);
-        }, 15000);
+        }, 8000);
         return () => clearTimeout(timeout);
     }, [gifObj]);
 
@@ -250,13 +251,13 @@ function App() {
             {/* à supprimer Juste Test pour la bar voir si elle bouge */}
             <div className="test-buttons">
 
-                <button onClick={jaugeBarMoveLeft}  disabled={!isPlaying}>
-                    Gauche
-                </button>
+                {/*<button onClick={jaugeBarMoveLeft}  disabled={!isPlaying}>*/}
+                {/*    Gauche*/}
+                {/*</button>*/}
 
-                <button onClick={jaugeBarmoveRight} disabled={!isPlaying}>
-                    Droite
-                </button>
+                {/*<button onClick={jaugeBarmoveRight} disabled={!isPlaying}>*/}
+                {/*    Droite*/}
+                {/*</button>*/}
                 {/* à supprimer Juste Test pour la bar voir si elle bouge */}
                 <span>{position}%</span>
             </div>
