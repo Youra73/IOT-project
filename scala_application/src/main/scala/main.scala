@@ -1,15 +1,12 @@
-import Actor.{ForceActor, HearbeatActor, RoastActor, TempActor}
-import Network.UDPServer
-import Sensor.{SensorParser, SensorStream}
+import Actor.{ForceActor, HearbeatActor, TempActor, RoastActor}
+import Network.Communication
+import Sensor.SensorStream
 import akka.actor.{ActorSystem, Props}
-import rx.lang.scala.subjects.PublishSubject
-import Network.API.HttpAPI
-import Sensor.message_by_object.{Force, StartSession, StopSession}
+import Sensor.message_by_object.{Force, HeartBeat, Temperature}
 
 import java.util.concurrent.Executors
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.{Failure, Success}
-import scala.io.StdIn
 
 /**
  * Slides interéssante
@@ -20,31 +17,15 @@ import scala.io.StdIn
 
 object Main {
   def main(args: Array[String]): Unit = {
-    implicit val system = ActorSystem("PianoSystem")
-    import system.dispatcher
-    val roasts     = PublishSubject[String]()
-    val roastActor = system.actorOf(Props(new RoastActor(roasts)), "roastActor")
+    val system     = ActorSystem("PianoSystem")
+    val roastActor = system.actorOf(Props[RoastActor], "roastActor")
     val forceActor = system.actorOf(Props(new ForceActor(roastActor)), "forceActor")
     val tempActor  = system.actorOf(Props(new TempActor(roastActor)), "tempActor")
     val heartActor = system.actorOf(Props(new HearbeatActor(roastActor)), "heartActor")
 
-
-
     val stream = new SensorStream(forceActor, tempActor, heartActor)
 
-    val udpServer = new UDPServer(5000, message => {
-        SensorParser.parse(message) match {
-      case Success(reading) =>
-        println("--------------------")
-        println(s"Parsed: $reading")
-        stream.push(reading)
 
-      case Failure(exception) =>
-        println(s"Parsing error: ${exception.getMessage}")
-    }
-    })
-
-    udpServer.start()
     println(
       "\nAll actors created: " +
       s"\n - system : $system" +
@@ -54,17 +35,37 @@ object Main {
       s"\n - roastActor : $roastActor"+
       "\n")
 
-    new HttpAPI(stream, roasts,
-      onStart = () => { forceActor ! StartSession; roastActor ! StartSession }, // the counter is in the RoastActor now
-      onStop  = () => forceActor ! StopSession
-      ).start(8080).onComplete {
-        case Success(binding) => println(s"HTTP server started on ${binding.localAddress}")
-        case Failure(ex)      => println(s"Unable to start the HTTP server : ${ex.getMessage}")
-      }
+//    implicit val ioEc: ExecutionContext =
+//      ExecutionContext.fromExecutor(Executors.newCachedThreadPool())
+//
+//    val listening: Future[Unit] = Future {
+//      Communication.listen(6000, stream)
+//    }
+//
+//    listening.onComplete {
+//      case Success(_)  => println("The listening is finished")
+//      case Failure(ex) => println(s"Issue with the listening : ${ex.getMessage}")
+//    }
 
-    println("Press Enter to stop.")
-    StdIn.readLine()
-    udpServer.stop()
+
+//    stream.push(Force(900.0,   "sol"))
+//    stream.push(Force(250.0,  "sol"))
+//    stream.push(Force(500.0,  "sol"))
+//    stream.push(Force(900.0,  "fa"))
+//    stream.push(Force(300.0,  "re"))
+//    stream.push(Force(900.0,  "mib"))
+//    stream.push(Force(900.0,  "sib"))
+//    stream.push(Force(300.0,  "sol"))
+//    stream.push(Force(300.0,  "sol"))
+//    stream.push(Force(300.0,  "mi"))
+//    stream.push(Force(300.0,  "sol"))
+//    stream.push(Force(300.0,  "fa"))
+      stream.push(HeartBeat(60))
+      stream.push(HeartBeat(160))
+//    stream.push(Temperature(40.0))
+//    stream.push(Temperature(6.0))
+
+    Thread.sleep(30000)
     system.terminate()
 
 

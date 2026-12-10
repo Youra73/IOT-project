@@ -8,18 +8,13 @@ import akka.actor._
  * Create the thread for the temperature actor
  * */
 class TempActor(actorRoast : ActorRef) extends Actor{
-  var lastMsgSent = 0L
+  var previous_value: Option[Double] = None
   override def receive: Receive = {
     case Temperature(value) =>
-      println(s"Temperature reçue : $value")
-      val now = System.currentTimeMillis()
-      if((now - lastMsgSent) >= 10000) {
+      if(previous_value != Some(value)){
         checkIfWorth(value).foreach(v => actorRoast ! v )
-        lastMsgSent = now
       }
-      //else{
-      //  println("Donnée ignorée : délai de 10 secondes non écoulé")
-      //}
+      previous_value = Some(value)
   }
 
   /**
