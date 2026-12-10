@@ -4,7 +4,6 @@ import { useEffect } from "react";
 function RoastIAResponse({roast,pression}) {
     //react function to synchronize the RoastIAResponse with vocal synthesis
     useEffect(() => {
-
         if (roast === null || roast === undefined) {
             return;
         }
@@ -15,6 +14,10 @@ function RoastIAResponse({roast,pression}) {
 
         // speak() queues the utterance: a roast arriving during the previous one waits for its turn
         window.speechSynthesis.speak(utterance);
+
+        return () => {
+            window.speechSynthesis.cancel();
+        };
 
     }, [roast]);
 

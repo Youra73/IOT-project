@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/IOT-project.iml" filepath="$PROJECT_DIR$/.idea/IOT-project.iml" />
+      <module fileurl="file://$PROJECT_DIR$/scala_application/.idea/modules/IOT-project.scala_application.iml" filepath="$PROJECT_DIR$/scala_application/.idea/modules/IOT-project.scala_application.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/scala_application.iml" filepath="$PROJECT_DIR$/.idea/modules/scala_application.iml" />
       <module fileurl="file://$PROJECT_DIR$/scala_application/.idea/modules/scala_application/scala_application.main.iml" filepath="$PROJECT_DIR$/scala_application/.idea/modules/scala_application/scala_application.main.iml" />
       <module fileurl="file://$PROJECT_DIR$/scala_application/.idea/modules/scala_application/scala_application.scala_application-build.iml" filepath="$PROJECT_DIR$/scala_application/.idea/modules/scala_application/scala_application.scala_application-build.iml" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ScalaCompilerConfiguration">
-    <profile name="sbt 1" modules="scala_application,scala_application.main,scala_application.main~1,scala_application.test,scala_application.test~1" />
+    <profile name="sbt 1" modules="IOT-project.scala_application,scala_application,scala_application.main,scala_application.main~1,scala_application.test,scala_application.test~1" />
   </component>
 </project>
