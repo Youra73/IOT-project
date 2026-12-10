@@ -55,12 +55,32 @@ object Main {
       "\n")
 
     new HttpAPI(stream, roasts,
-      onStart = () => { forceActor ! StartSession; roastActor ! StartSession }, // the counter is in the RoastActor now
+      onStart = () => { forceActor ! StartSession; roastActor ! StartSession
+        Thread.sleep(3000)
+        stream.push(Force(900, "Sol"))
+        Thread.sleep(1000)
+        stream.push(Force(900, "Sol"))
+        Thread.sleep(1000)
+        stream.push(Force(900, "Sol"))
+        Thread.sleep(1000)
+        stream.push(Force(900, "Mi_b"))
+        Thread.sleep(1000)
+        stream.push(Force(900, "Si_b"))
+        Thread.sleep(1000)
+        stream.push(Force(900, "Sol"))
+        Thread.sleep(1000)
+        stream.push(Force(900, "Mi_b"))
+        Thread.sleep(1000)
+        stream.push(Force(900, "Si_b"))
+        Thread.sleep(1000)
+        stream.push(Force(900, "Sol"))
+        Thread.sleep(1000)}, // the counter is in the RoastActor now
       onStop  = () => forceActor ! StopSession
       ).start(8080).onComplete {
         case Success(binding) => println(s"HTTP server started on ${binding.localAddress}")
         case Failure(ex)      => println(s"Unable to start the HTTP server : ${ex.getMessage}")
       }
+
 
     println("Press Enter to stop.")
     StdIn.readLine()

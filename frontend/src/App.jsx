@@ -29,14 +29,14 @@ function App() {
 
     const [token, setToken] = useState(null);
 
-    // Roast IA Response à supprimer
-    const roasts = [
-        "Même le silence aurait été plus mélodieux !",
-        "Le piano mérite des excuses.",
-        "Tu joues du piano ou tu testes sa résistance ?",
-        "Beethoven vient de retirer son casque.",
-        "Les fausses notes sont offertes aujourd'hui ?"
-    ];
+    // // Roast IA Response à supprimer
+    // const roasts = [
+    //     "Même le silence aurait été plus mélodieux !",
+    //     "Le piano mérite des excuses.",
+    //     "Tu joues du piano ou tu testes sa résistance ?",
+    //     "Beethoven vient de retirer son casque.",
+    //     "Les fausses notes sont offertes aujourd'hui ?"
+    // ];
     // fin Roast IA Response à supprimer
 
     // fonction bouger jauge test qui seront supprimer lors du jeu final
