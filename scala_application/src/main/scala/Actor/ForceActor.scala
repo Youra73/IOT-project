@@ -2,18 +2,30 @@ package Actor
 
 import Data.EnumForce
 import Data.EnumNote
-import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat}
+import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat, End, StartSession, StopSession}
 import akka.actor._
+import scala.concurrent.duration._
+import Music.PlayMusic
 
 /**
  * Create the thread for the force actor
  * */
 class ForceActor(actorRoast : ActorRef)extends Actor{
-  val score = List("sol", "sol", "sol", "mib", "sib", "sol")
-  var compteur = 0
+  val score = List("Sol", "Sol", "Sol", "Mi_b", "Si_b", "Sol", "Mi_b", "Si_b", "Sol")
+  val musicplayer = new PlayMusic()
 
   override def receive: Receive = {
-    checkNote(0)
+    waiting
+  }
+
+  /**
+   * Before the Start button: notes are ignored and there is no timeout
+   * */
+  def waiting: Receive = {
+    case StartSession =>
+      context.setReceiveTimeout(20.seconds)
+      context.become(checkNote(0))
+    case _: Force => ()
   }
 
   /**
@@ -26,11 +38,15 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
   def checkIfWorth(value : Double, note:String) : Option[ForceFormat] = {
     value match {
-      case finalVal if finalVal <= 200 => Some(ForceFormat(value, note, EnumForce.soft))
-      case finalVal if finalVal >= 600 => Some(ForceFormat(value, note, EnumForce.hard))
+      case finalVal if finalVal <= 200 =>
+        Some(ForceFormat(value, note, EnumForce.soft))
+
+      case finalVal if finalVal >= 600 =>
+        Some(ForceFormat(value, note, EnumForce.hard))
       case _ => None
     }
   }
+
   /**
    * Check if the played note matched the expected note
    *
@@ -39,19 +55,45 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
     def checkNote(index : Int) : Receive = {
       case Force(value, note) =>
-
-        checkIfWorth(value, note).foreach(actorRoast ! _)
-        if(index >= score.length){
-          context.become(checkNote(0))
+        if (value <= 200) {
+          println("On passe bien dans le son")
+          musicplayer.playNote(note, "Soft pressure")
         }
-        else if(note == score(index)){
+        else if (value >= 600) {
+          println("On passe bien dans le son")
+          musicplayer.playNote(note, "Hard pressure")
+        }
+        else{
+          musicplayer.playNote(note, "/")
+        }
+
+        if(note == score(index)){
           context.become(checkNote(index + 1))
         }
         else{
-          compteur += 1
-          actorRoast ! WrongNoteFormat(note, score(index), "Wrong note", compteur)
-        }
-        //faudrait ajouter un cas ou on arrete la partition quand on reçoit aucune donnée pendant un certain temps (a test avec matos)
-    }
-}
+          val pressure =
+            if (value <= 200) "Soft pressure"
+            else if (value >= 600) "Hard pressure"
+            else "Normal pressure"
 
+          actorRoast ! WrongNoteFormat(pressure, note, score(index), "Wrong note")
+          context.become(checkNote(index + 1))
+        }
+        if(index == score.length - 1){
+          endConcert()
+        }
+
+      case ReceiveTimeout => endConcert()
+      case StopSession    => endConcert() 
+      case StartSession   => context.become(checkNote(0)) 
+    }
+
+  /**
+   * ends the concert, asks the RoastActor for a closing sentence and goes back to waiting
+   * */
+  private def endConcert(): Unit = {
+    context.setReceiveTimeout(Duration.Undefined) // no more timeout while waiting
+    actorRoast ! End("le concert est terminé")
+    context.become(waiting)
+  }
+}
