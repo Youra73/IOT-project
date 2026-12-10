@@ -29,7 +29,7 @@ class RoastActor(roasts: Observer[String]) extends Actor{
   var pressure_dico = ujson.Obj()
   var counter_dico = ujson.Obj()
   private val gemini = new GeminiClient(
-    apiKey = "",   // ← GARDE ICI TA LIGNE apiKey D'ORIGINE, sans la modifier
+    apiKey = "",
     model = "gemini-3.5-flash-lite"
     //gemini-3.8-flash
     //gemini-3.1-flash-lite

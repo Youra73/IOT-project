@@ -23,7 +23,7 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
   def waiting: Receive = {
     case StartSession =>
-      context.setReceiveTimeout(20.seconds)
+      context.setReceiveTimeout(30.seconds)
       context.become(checkNote(0))
     case _: Force => ()
   }
@@ -80,12 +80,16 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
           context.become(checkNote(index + 1))
         }
         if(index == score.length - 1){
-          endConcert()
+          context.setReceiveTimeout(20.seconds)
+          context.become(checkNote(0))
         }
 
-      case ReceiveTimeout => endConcert()
-      case StopSession    => endConcert() 
-      case StartSession   => context.become(checkNote(0)) 
+      case ReceiveTimeout =>
+        endConcert()
+      case StopSession    =>
+        endConcert()
+      case StartSession   =>
+        context.become(checkNote(0))
     }
 
   /**

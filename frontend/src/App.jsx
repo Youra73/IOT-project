@@ -41,10 +41,10 @@ function App() {
 
     // fonction bouger jauge test qui seront supprimer lors du jeu final
     function jaugeBarMoveLeft(){
-        setPosition(previous => Math.max(0,previous-5));
+        setPosition(previous => Math.max(0,previous- 15));
     }
     function jaugeBarmoveRight() {
-        setPosition(previous => Math.min(100, previous + 5));
+        setPosition(previous => Math.min(100, previous + 15));
 
         const randomIndex = Math.floor(Math.random() * BDgif.length);
 
@@ -186,7 +186,7 @@ function App() {
         const timeout = setTimeout(() => {
             setgifObj(null);
             setRoast(null);
-        }, 4000);
+        }, 15000);
         return () => clearTimeout(timeout);
     }, [gifObj]);
 
