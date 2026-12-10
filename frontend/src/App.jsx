@@ -5,6 +5,8 @@ import TemperatureEffect from "./Components/TemperatureEffect.jsx";
 import StartupScreen from "./Components/StartupScreen.jsx";
 import HeartbeatEffect from "./Components/Heartbeateffect.jsx";
 import RoastIAResponse from "./Components/RoastIAResponse.jsx";
+import { listenRoasts } from './api/events.js';
+import { login, startSession } from './api/rest.js';
 
 const BDgif = Object.values(import.meta.glob('./assets/**/*.gif',{eager:true,import:'default'}));
 
@@ -24,6 +26,8 @@ function App() {
         pression: true,
         arduino: true
     });
+
+    const [token, setToken] = useState(null);
 
     // Roast IA Response à supprimer
     const roasts = [
@@ -63,13 +67,41 @@ function App() {
         setPosition(0);
     }
 
-    function StartTheGame() {
+    async function handleLogin(password) {
+        const newToken = await login(password);
+        setToken(newToken);
+    }
+
+    async function StartTheGame() {
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+
+        if(token == null) {
+            alert("Connecte toi d'abord avec le mot de passe");
+            return;
+        }
+        try {
+            await startSession(token);
+        } catch (error) {
+            alert(error.message);
+            return;
+        }
+
         setPosition(0);
         setIsPlaying(true);
         setgifObj(null);
         setRoast(null);
         setPression("normal");
     }
+
+    useEffect(() => {
+        const stop = listenRoasts((newRoast) => {
+            const randomIndex = Math.floor(Math.random() * BDgif.length);
+            gifCount.current++;
+            setgifObj({ src: BDgif[randomIndex], id: gifCount.current });
+            setRoast(newRoast);
+        });
+        return stop; // closes the stream if App disappears
+    }, []);
 
     useEffect(() => {
         if(!isPlaying) {
@@ -203,7 +235,7 @@ function App() {
 
             <TemperatureEffect temperature={isPlaying? temperature:"normal"}/>
             <HeartbeatEffect stress={isPlaying? stress:"inactive"} />
-            <StartupScreen  isPlaying={isPlaying} onStart={StartTheGame}/>
+            <StartupScreen  isPlaying={isPlaying} onStart={StartTheGame} isLoggedIn={token != null} onLogin={handleLogin}/>
             <RoastIAResponse key={gifObj?.id} roast={isPlaying? roast:null} pression={pression} />
 
             <div className="game-bar">
