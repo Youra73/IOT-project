@@ -1,6 +1,6 @@
 package Actor
 
-import Sensor.message_by_object.{Force, ForceFormat, HeartbeatFormat, TempFormat, Temperature, WrongNoteFormat, RoastReady, End, StartSession}
+import Sensor.message_by_object.{End, Force, ForceFormat, HeartbeatFormat, RoastReady, StartSession, TempFormat, Temperature, WrongNoteFormat}
 import akka.actor._
 import AI.GeminiClient
 import akka.pattern.pipe
@@ -13,7 +13,7 @@ import scala.util.Random
 /**
  * Create the thread for the Roast actor
  * */
-class RoastActor(roasts: Observer[String]) extends Actor{
+class RoastActor(roasts: Observer[ujson.Obj]) extends Actor{
   //Uses the dispatcher as an ExecutionContext (see geminiclient) to handle asynchronous operation with a thread pool.
   import context.dispatcher
 
@@ -23,12 +23,9 @@ class RoastActor(roasts: Observer[String]) extends Actor{
   var previous_pressure : Option[EnumForce.Value] = None
   var id = 0
   var counter = 0
-  var waitingRoasts = Map.empty[Int, String]
+  var waitingRoasts = Map.empty[Int, ujson.Obj]
   var next = 1
-  var temperature_dico = ujson.Obj()
-  var heartbeat_dico = ujson.Obj()
-  var pressure_dico = ujson.Obj()
-  var counter_dico = ujson.Obj()
+
   val backup : List[String] = List("Même Beethoven aurait préféré rester sourd.",
   "Je suis un piano, pas un punching-ball !",
   "Tu comptes jouer une mélodie ou invoquer la pluie ?",
@@ -86,32 +83,36 @@ class RoastActor(roasts: Observer[String]) extends Actor{
       val temp = temp_msg.temp
       val level = temp_msg.level
       val msg = "Il fait actuellement" + temp + "degré," + "voici donc le ressenti du piano : "+ level
-      temperature_dico = ujson.Obj(
-        "type" -> "temperature",
-        "value" -> temp_msg.temp,
-        "level" -> temp_msg.level.toString,
-        "roast" -> msg
-      )
       if(previous_level_temp != Some(level)){
         id += 1
         val current_id = id
-        gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
+        gemini.ask(prompt, msg).map(r => {
+          val temperature_dico = ujson.Obj(
+            "type" -> "temperature",
+            "value" -> temp_msg.temp,
+            "level" -> temp_msg.level.toString,
+            "roast" -> r
+          )
+          RoastReady(current_id, temperature_dico)
+        }).pipeTo(self)
       }
       previous_level_temp = Some(level)
     case heart_msg : HeartbeatFormat =>
       val bpm = heart_msg.bpm
       val level = heart_msg.level
       val msg = "Le musicien est à" + bpm + "de bpm," + "son pouls est donc"+ level
-      heartbeat_dico = ujson.Obj(
-        "type" -> "heartbeat",
-        "value" -> heart_msg.bpm,
-        "level" -> heart_msg.level.toString,
-        "roast" -> msg
-      )
       if(previous_heart != Some(level)){
         id += 1
         val current_id = id
-        gemini.ask(prompt, msg).map(r => RoastReady(current_id, r)).pipeTo(self)
+        gemini.ask(prompt, msg).map(r => {
+          val heartbeat_dico = ujson.Obj(
+            "type" -> "heartbeat",
+            "value" -> heart_msg.bpm,
+            "level" -> heart_msg.level.toString,
+            "roast" -> r
+          )
+          RoastReady(current_id, heartbeat_dico)
+        }).pipeTo(self)
       }
       previous_heart = Some(level)
     case wrongnote_msg : WrongNoteFormat =>
@@ -126,29 +127,57 @@ class RoastActor(roasts: Observer[String]) extends Actor{
 
           id += 1
           val current_id = id
-          gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
+          val current_counter = counter
+          gemini.ask(prompt, msg).map(r => {
+            val pressure_dico = ujson.Obj(
+              "type" -> "wrong_note",
+              "value" -> value,
+              "note" -> note,
+              "expected_note" -> expected_note,
+              "wrong_note" -> wrong_note,
+              "counter" -> counter,
+              "roast" -> r
+            )
+            RoastReady(current_id, pressure_dico)
+          }).pipeTo(self)
         }
     case end_msg : End =>
       val msg = end_msg.str
       id = -1
       val current_id = id
-      gemini.ask(prompt, msg).map(r => RoastReady(current_id,r)).pipeTo(self)
+      gemini.ask(prompt, msg).map(r => {
+        val end_dico = ujson.Obj(
+          "type" -> "end",
+          "message" -> msg,
+          "roast" -> r
+        )
+        RoastReady(current_id, end_dico)
+      }).pipeTo(self)
 
     case RoastReady(id, r) =>
-      waitingRoasts += (id -> r)
+      waitingRoasts += (id -> r) //dict key(id)/value
       println("add a roast to queue")
       println(s"Roast : ${r}")
-      roasts.onNext(r) 
+      roasts.onNext(r)
+
       if (id == -1) {
-      context.system.terminate()
+        context.system.terminate()
       }
 
     case Status.Failure(e) =>
-      var randomRoast = Random.between(0, 19)
+      val randomRoast = Random.nextInt(backup.length)
       val roast = backup(randomRoast)
       println(s"Backup roast : ${roast}")
-      roasts.onNext(roast)
+
+      val backup_dico = ujson.Obj(
+        "type" -> "backup",
+        "roast" -> roast
+      )
+      roasts.onNext(backup_dico)
+
       context.become(ready)
+
+    case _ => throw new Exception("An issue with the roast actor")
 
   }
 

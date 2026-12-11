@@ -13,7 +13,7 @@ import akka.http.scaladsl.server.Route
 import scala.concurrent.duration.DurationInt
 import scala.util.{Failure, Success, Try}
 
-class Routes(stream: SensorStream, roastSource: Source[String, NotUsed], history: () => Vector[String], 
+class Routes(stream: SensorStream, roastSource: Source[String, NotUsed], history: () => Vector[ujson.Obj],
             auth: Auth, onStart: () => Unit, onStop: () => Unit) {
 
   val routesSensor : Route= {
