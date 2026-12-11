@@ -95,7 +95,7 @@ function App() {
 
     useEffect(() => {
         const stop = listenRoasts((newRoast) => {
-            setPosition(previous => Math.min(100, previous + 30));
+            setPosition(previous => Math.min(100, previous + 20));
             const randomIndex = Math.floor(Math.random() * BDgif.length);
             gifCount.current++;
             setgifObj({ src: BDgif[randomIndex], id: gifCount.current });
