@@ -8,6 +8,7 @@ import Data.EnumTemp
 import Data.EnumHeartbeat
 import Data.EnumForce
 import rx.lang.scala.Observer
+import scala.util.Random
 
 /**
  * Create the thread for the Roast actor
@@ -28,6 +29,29 @@ class RoastActor(roasts: Observer[String]) extends Actor{
   var heartbeat_dico = ujson.Obj()
   var pressure_dico = ujson.Obj()
   var counter_dico = ujson.Obj()
+  val backup : List[String] = List("Même Beethoven aurait préféré rester sourd.",
+  "Je suis un piano, pas un punching-ball !",
+  "Tu comptes jouer une mélodie ou invoquer la pluie ?",
+  "Mes touches demandent un arrêt maladie.",
+  "Je crois que même un enfant qui tape au hasard ferait mieux.",
+  "C'était une interprétation libre... très libre.",
+  " Mozart vient de se retourner dans sa tombe.",
+  "Tu as pensé à accorder tes doigts avant de jouer ?",
+  "Je ne savais pas que le chaos avait une partition.",
+  "Chaque fausse note me rapproche un peu plus de la retraite.",
+  "Tu joues avec tes mains ou avec tes coudes ?",
+  "Même mes touches noires veulent prendre leurs distances.",
+  "J'ai connu des sonneries de téléphone plus mélodieuses.",
+  "Tu viens de donner une nouvelle définition au mot improvisation.",
+  "Je vais finir par regretter les cours de piano.",
+  "Il paraît que la musique adoucit les mœurs. Pas celle-ci.",
+  "Tu devrais peut-être essayer avec les yeux ouverts.",
+  "Mes cordes viennent de déposer une plainte.",
+  "Ce n'est pas du jazz, c'est un accident industriel.",
+  "Je pensais être un instrument de musique, pas un instrument de torture.")
+
+
+
   private val gemini = new GeminiClient(
     apiKey = "",
     model = "gemini-3.5-flash-lite"
@@ -92,7 +116,6 @@ class RoastActor(roasts: Observer[String]) extends Actor{
       previous_heart = Some(level)
     case wrongnote_msg : WrongNoteFormat =>
         counter+=1
-        println(s"Mauvaise note : wrongnote_msg.note")
         if (counter % 2 == 0) {
           val value = wrongnote_msg.value
           val note = wrongnote_msg.note
@@ -121,7 +144,10 @@ class RoastActor(roasts: Observer[String]) extends Actor{
       }
 
     case Status.Failure(e) =>
-      println(s"Erreur IA : ${e.getMessage}")
+      var randomRoast = Random.between(0, 19)
+      val roast = backup(randomRoast)
+      println(s"Backup roast : ${roast}")
+      roasts.onNext(roast)
       context.become(ready)
 
   }

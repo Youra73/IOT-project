@@ -25,7 +25,8 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
     case StartSession =>
       context.setReceiveTimeout(30.seconds)
       context.become(checkNote(0))
-    case _: Force => ()
+    case _ : Force =>
+      print("la session n'a pas encore commencé")
   }
 
   /**
@@ -67,6 +68,7 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
           musicplayer.playNote(note, "/")
         }
 
+        println(s"Note reçue : $note | Note attendue : ${score(index)} | Index : $index")
         if(note == score(index)){
           context.become(checkNote(index + 1))
         }
