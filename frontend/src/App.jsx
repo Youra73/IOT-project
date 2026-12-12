@@ -5,7 +5,7 @@ import TemperatureEffect from "./Components/TemperatureEffect.jsx";
 import StartupScreen from "./Components/StartupScreen.jsx";
 import HeartbeatEffect from "./Components/Heartbeateffect.jsx";
 import RoastIAResponse from "./Components/RoastIAResponse.jsx";
-import { listenRoasts } from './api/events.js';
+import { listenEvents } from './api/events.js';
 import { login, startSession } from './api/rest.js';
 
 const BDgif = Object.values(import.meta.glob('./assets/**/*.gif',{eager:true,import:'default'}));
@@ -28,6 +28,11 @@ function App() {
     });
 
     const [token, setToken] = useState(null);
+    
+    const speaking = useRef(false);
+    const waiting = useRef([]);
+    // order = wrong_note -> end -> the rest
+    const rank = (r) => r.type === "wrong_note" ? 0 : r.type === "end" ? 1 : 2;
 
     // // Roast IA Response à supprimer
     // const roasts = [
@@ -91,15 +96,51 @@ function App() {
         setgifObj(null);
         setRoast(null);
         setPression("normal");
+        waiting.current = [];
     }
+    // text stay on screen while voice speaks
+    // Dequeue
+    function playNext() {
+        let next = waiting.current.shift()
+        if(!next) {
+            speaking.current = false;
+            setgifObj(null);
+            return;
+        }
+        speaking.current = true;
+        gifCount.current++;
+        const randomIndex = Math.floor(Math.random() * BDgif.length);
+        setgifObj({ src: BDgif[randomIndex], id: gifCount.current });
+
+        // setup for speech
+        const utterance = new SpeechSynthesisUtterance(next.text);
+        utterance.lang = "fr-FR";
+        utterance.rate = 0.95;
+        utterance.onstart = () => setRoast(next.text);
+        utterance.onend = () => { setRoast(null); setTimeout(playNext, 500); };
+        utterance.onerror = () => { setRoast(null); setTimeout(playNext, 500); };
+        window.speechSynthesis.speak(utterance);
+    }
+    // Enqueue
+    function showRoast(roast) {
+        waiting.current = waiting.current.filter(r => r.type !== roast.type);
+        waiting.current.push(roast);
+        waiting.current.sort((a,b) => rank(a) - rank(b));
+        if (!speaking.current) {
+            speaking.current = true;
+            // Small timeout to make sure that if roast package coming, order is always present
+            setTimeout(playNext, 300);
+        };
+    }
+    
+    // TEST TEMPORAIRE à supprimer
+    //window.showRoast = showRoast; 
 
     useEffect(() => {
-        const stop = listenRoasts((newRoast) => {
+        const stop = listenEvents((event) => {
+            if (!event.roast) return;
             setPosition(previous => Math.min(100, previous + 20));
-            const randomIndex = Math.floor(Math.random() * BDgif.length);
-            gifCount.current++;
-            setgifObj({ src: BDgif[randomIndex], id: gifCount.current });
-            setRoast(newRoast);
+            showRoast({ type: event.type, text: event.roast });
         });
         return stop; // closes the stream if App disappears
     }, []);
@@ -179,7 +220,8 @@ function App() {
 
     }, [position,isPlaying]);
 
-
+    // Le gif et le roast sont retiré à la fin de la voix
+    /*
     useEffect(() => {
         if(gifObj === null) {
             return;
@@ -189,7 +231,7 @@ function App() {
             setRoast(null);
         }, 8000);
         return () => clearTimeout(timeout);
-    }, [gifObj]);
+    }, [gifObj]); */
 
     useEffect(() => {
 
