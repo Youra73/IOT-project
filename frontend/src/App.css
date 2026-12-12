@@ -27,3 +27,41 @@
     cursor: pointer;
     z-index: 20;
 }
+
+.end-game-roast {
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+
+    z-index: 50;
+    pointer-events: none;
+}
+
+.end-game-roast p {
+    margin: 0;
+    padding: 20px 35px;
+
+    background-color: rgba(25, 15, 50, 0.85);
+    border: 2px solid white;
+    border-radius: 20px;
+
+    color: white;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    text-align: center;
+
+    box-shadow: 0 0 25px #9875ff;
+    text-shadow: 0 0 8px #9875ff;
+}
+
+.end-game-roast img {
+    width: 350px;
+    height: 350px;
+    object-fit: contain;
+}

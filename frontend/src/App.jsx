@@ -7,8 +7,10 @@ import HeartbeatEffect from "./Components/Heartbeateffect.jsx";
 import RoastIAResponse from "./Components/RoastIAResponse.jsx";
 import { listenRoasts } from './api/events.js';
 import { login, startSession } from './api/rest.js';
+import endGameGif from './assets/EndRoast/endRoast.gif';
+import WrongnoteCounter from "./Components/WrongnoteCounter.jsx";
 
-const BDgif = Object.values(import.meta.glob('./assets/**/*.gif',{eager:true,import:'default'}));
+const BDgif = Object.values(import.meta.glob(['./assets/**/*.gif', '!./assets/EndRoast/endRoast.gif'],{eager:true,import:'default'}));
 
 function App() {
     const [position,setPosition] = useState(0);
@@ -28,6 +30,9 @@ function App() {
     });
 
     const [token, setToken] = useState(null);
+    const [showEndGameGifAndRoast, setShowEndGameGifAndRoast] = useState(false);
+    const endGameRoast = " C'est CIAO j'ai plus de tympans";
+    const [wrongNoteCount, setWrongNoteCount] = useState(0);
 
     // // Roast IA Response à supprimer
     // const roasts = [
@@ -59,12 +64,20 @@ function App() {
         const randomRoastIndex = Math.floor(Math.random() * roasts.length);
         setRoast(roasts[randomRoastIndex]);
         // fin TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
+
+        setWrongNoteCount(previousVALUE => previousVALUE + 1);
+
     }
     // fin fonction test jauge bouger
 
 
     function resetJaugeBarPosition() {
         setPosition(0);
+        setIsPlaying(false);
+        setgifObj(null);
+        setRoast(null);
+        setPression("normal"); setShowEndGameGifAndRoast(false);
+        setWrongNoteCount(0);
     }
 
     async function handleLogin(password) {
@@ -91,6 +104,8 @@ function App() {
         setgifObj(null);
         setRoast(null);
         setPression("normal");
+        setShowEndGameGifAndRoast(false);
+        setWrongNoteCount(0);
     }
 
     useEffect(() => {
@@ -170,10 +185,16 @@ function App() {
 
     useEffect(() => {
         if(isPlaying && position === 0) {
-            const timeout = setTimeout(() => {
+            const timeoutGIFandRoast = setTimeout(() => {
+                setShowEndGameGifAndRoast(true);
+            }, 20000);
+            const timeoutEnd = setTimeout(() => {
                 setIsPlaying(false);
             }, 30000);
-            return () => clearTimeout(timeout);
+
+            return () => {
+                clearTimeout(timeoutGIFandRoast);
+                clearTimeout(timeoutEnd);}
         }
 
     }, [position,isPlaying]);
@@ -237,12 +258,18 @@ function App() {
             <HeartbeatEffect stress={isPlaying? stress:"inactive"} />
             <StartupScreen  isPlaying={isPlaying} onStart={StartTheGame} isLoggedIn={token != null} onLogin={handleLogin}/>
             <RoastIAResponse key={gifObj?.id} roast={isPlaying? roast:null} pression={pression} />
+            <WrongnoteCounter wrongNoteCount={wrongNoteCount} />
 
             <div className="game-bar">
                 <Bar position={position} gifObj={isPlaying? gifObj:null}/>
             </div>
 
-
+            {isPlaying && showEndGameGifAndRoast && (
+                <div className="end-game-roast">
+                    <p className="end-game-text">{endGameRoast}</p>
+                    <img src={endGameGif} alt="End Game Roast" className="end-game-gif" />
+                </div>
+            )}
 
             <button className="reset-button" onClick={resetJaugeBarPosition}  disabled={!isPlaying}> Reset </button>
 
