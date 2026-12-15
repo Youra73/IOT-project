@@ -155,10 +155,18 @@ class RoastActor(roasts: Observer[ujson.Obj]) extends Actor{
       }).pipeTo(self)
 
     case RoastReady(id, r) =>
-      waitingRoasts += (id -> r) //dict key(id)/value
-      println("add a roast to queue")
-      println(s"Roast : ${r}")
-      roasts.onNext(r)
+      val randomRoast = Random.nextInt(backup.length)
+      val roast = backup(randomRoast)
+      val backup_dico = ujson.Obj(
+        "type" -> "backup",
+        "roast" -> roast
+      )
+      if (r("roast").str.length < 10){
+        roasts.onNext(backup_dico)
+      }
+      else{
+        roasts.onNext(r)
+      }
 
       if (id == -1) {
         context.system.terminate()
@@ -173,6 +181,7 @@ class RoastActor(roasts: Observer[ujson.Obj]) extends Actor{
         "type" -> "backup",
         "roast" -> roast
       )
+
       roasts.onNext(backup_dico)
 
       context.become(ready)
