@@ -1,13 +1,13 @@
 .wrongnote-counter {
     position: absolute;
-    top: 25%;
+    top: 38%;
     right: 5%;
 
-    padding: 15px 25px;
+    padding: 8px 15px;
 
     background-color: rgba(25, 15, 50, 0.85);
     border: 2px solid white;
-    border-radius: 20px;
+    border-radius: 12px;
 
     color: white;
     font-family: 'Orbitron', sans-serif;
@@ -21,14 +21,14 @@
 
 .wrongnote-counter p {
     margin: 0;
-    font-size: 16px;
+    font-size: 12px;
 }
 
 .wrongnote-counter span {
     display: block;
-    font-size: 40px;
+    font-size: 25px;
     font-weight: bold;
-    margin-top: 10px;
+    margin-top: 5px;
 }
 
 .increase-animation {
