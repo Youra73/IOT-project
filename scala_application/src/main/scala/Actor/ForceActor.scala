@@ -23,7 +23,7 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
   def waiting: Receive = {
     case StartSession =>
-      context.setReceiveTimeout(30.seconds)
+      context.setReceiveTimeout(2.minutes)
       context.become(checkNote(0))
     case _ : Force =>
       print("la session n'a pas encore commencé")

@@ -10,6 +10,25 @@ import { login, startSession } from './api/rest.js';
 
 const BDgif = Object.values(import.meta.glob('./assets/**/*.gif',{eager:true,import:'default'}));
 
+function temperatureLevel(level) {
+    switch(level) {
+        case "Really cold":
+        case "Cold": return "cold";
+        case "Hot":
+        case "Really hot": return "hot";
+        default: return "normal";
+    }
+}
+
+function stressLevel(level) {
+    switch(level) {
+        case "Really chill": return "bradycardia";
+        case "Stressed":
+        case "Really stressed": return "stressed";
+        default: return "normal"
+    }
+}
+
 function App() {
     const [position,setPosition] = useState(0);
     const [temperature, setTemperature] = useState("normal")
@@ -96,6 +115,8 @@ function App() {
         setgifObj(null);
         setRoast(null);
         setPression("normal");
+        setTemperature("normal");
+        setStress("normal");
         waiting.current = [];
     }
     // text stay on screen while voice speaks
@@ -138,12 +159,27 @@ function App() {
 
     useEffect(() => {
         const stop = listenEvents((event) => {
+            switch(event.type) {
+                case "temperature":
+                    setTemperature(temperatureLevel(event.level));
+                    break;
+                case "heartbeat":
+                    setStress(stressLevel(event.level));
+                    break;
+            }
+
             if (!event.roast) return;
             setPosition(previous => Math.min(100, previous + 20));
             showRoast({ type: event.type, text: event.roast });
         });
         return stop; // closes the stream if App disappears
     }, []);
+
+    /*window.fakeEvent = (event) => {   // TEST TEMPORAIRE à supprimer
+            if (event.type === "temperature") setTemperature(temperatureLevel(event.level));
+            if (event.type === "heartbeat")   setStress(stressLevel(event.level));
+        };
+        */
 
     useEffect(() => {
         if(!isPlaying) {
@@ -156,7 +192,7 @@ function App() {
     }, [isPlaying]);
 
     // test temporaire de température
-    useEffect(() => {
+    /*useEffect(() => {
 
         const temperatures = ["cold", "normal", "hot", "normal"];
 
@@ -188,7 +224,7 @@ function App() {
 
         return () => clearInterval(interval);
     },[]);
-    // fin test stress
+    // fin test stress */
 
     // test temporaire de pression
     useEffect(() => {
