@@ -23,9 +23,10 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
   def waiting: Receive = {
     case StartSession =>
-      context.setReceiveTimeout(20.seconds)
+      context.setReceiveTimeout(Duration.Undefined)
       context.become(checkNote(0))
-    case _: Force => ()
+    case _ : Force =>
+      print("la session n'a pas encore commencé")
   }
 
   /**
@@ -55,6 +56,7 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
     def checkNote(index : Int) : Receive = {
       case Force(value, note) =>
+        context.setReceiveTimeout(Duration.Undefined)
         if (value <= 200) {
           println("On passe bien dans le son")
           musicplayer.playNote(note, "Soft pressure")
@@ -67,6 +69,7 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
           musicplayer.playNote(note, "/")
         }
 
+        println(s"Note reçue : $note | Note attendue : ${score(index)} | Index : $index")
         if(note == score(index)){
           context.become(checkNote(index + 1))
         }
@@ -80,14 +83,15 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
           context.become(checkNote(index + 1))
         }
         if(index == score.length - 1){
-          endConcert()
+          context.setReceiveTimeout(20.seconds)
+          context.become(checkNote(0))
         }
 
-      case ReceiveTimeout => endConcert()
-      case StopSession    => endConcert() 
-      case StartSession   => context.become(checkNote(0)) 
+      case ReceiveTimeout =>
+        endConcert()
+      case StopSession    =>
+        endConcert()
     }
-
   /**
    * ends the concert, asks the RoastActor for a closing sentence and goes back to waiting
    * */

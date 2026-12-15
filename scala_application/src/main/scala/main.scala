@@ -4,7 +4,8 @@ import Sensor.{SensorParser, SensorStream}
 import akka.actor.{ActorSystem, Props}
 import rx.lang.scala.subjects.PublishSubject
 import Network.API.HttpAPI
-import Sensor.message_by_object.{Force, StartSession, StopSession}
+import Sensor.message_by_object.{Force, HeartBeat, StartSession, StopSession, Temperature}
+import ujson.Obj
 
 import java.util.concurrent.Executors
 import scala.concurrent.{ExecutionContext, Future}
@@ -22,15 +23,15 @@ object Main {
   def main(args: Array[String]): Unit = {
     implicit val system = ActorSystem("PianoSystem")
     import system.dispatcher
-    val roasts     = PublishSubject[String]()
+    val roasts     = PublishSubject[ujson.Obj]()
     val roastActor = system.actorOf(Props(new RoastActor(roasts)), "roastActor")
     val forceActor = system.actorOf(Props(new ForceActor(roastActor)), "forceActor")
     val tempActor  = system.actorOf(Props(new TempActor(roastActor)), "tempActor")
     val heartActor = system.actorOf(Props(new HearbeatActor(roastActor)), "heartActor")
 
 
-
     val stream = new SensorStream(forceActor, tempActor, heartActor)
+
 
     val udpServer = new UDPServer(5000, message => {
         SensorParser.parse(message) match {
@@ -56,28 +57,21 @@ object Main {
 
     new HttpAPI(stream, roasts,
       onStart = () => { forceActor ! StartSession; roastActor ! StartSession
-        Thread.sleep(3000)
-        stream.push(Force(900, "Sol"))
-        Thread.sleep(1000)
-        stream.push(Force(900, "Sol"))
-        Thread.sleep(1000)
-        stream.push(Force(900, "Sol"))
-        Thread.sleep(1000)
-        stream.push(Force(900, "Mi_b"))
-        Thread.sleep(1000)
         stream.push(Force(900, "Si_b"))
-        Thread.sleep(1000)
-        stream.push(Force(900, "Sol"))
-        Thread.sleep(1000)
         stream.push(Force(900, "Mi_b"))
-        Thread.sleep(1000)
-        stream.push(Force(900, "Si_b"))
-        Thread.sleep(1000)
-        stream.push(Force(900, "Sol"))
-        Thread.sleep(1000)}, // the counter is in the RoastActor now
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+      }, // the counter is in the RoastActor now
       onStop  = () => forceActor ! StopSession
       ).start(8080).onComplete {
-        case Success(binding) => println(s"HTTP server started on ${binding.localAddress}")
+        case Success(binding) => {
+          println(s"HTTP server started on ${binding.localAddress}")
+        }
         case Failure(ex)      => println(s"Unable to start the HTTP server : ${ex.getMessage}")
       }
 

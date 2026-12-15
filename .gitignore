@@ -11,3 +11,5 @@ scala_application/project/target/config-classes/$Wrap77f7a8de5d$.class
 .DS_Store
 scala_application/.bsp/sbt.json
 /.idea
+/.idea
+/scala_application/.idea

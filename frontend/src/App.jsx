@@ -5,10 +5,31 @@ import TemperatureEffect from "./Components/TemperatureEffect.jsx";
 import StartupScreen from "./Components/StartupScreen.jsx";
 import HeartbeatEffect from "./Components/Heartbeateffect.jsx";
 import RoastIAResponse from "./Components/RoastIAResponse.jsx";
-import { listenRoasts } from './api/events.js';
+import endGameGif from './assets/endRoast/endRoast.gif';
+import WrongnoteCounter from './Components/WrongnoteCounter.jsx';
+import { listenEvents } from './api/events.js';
 import { login, startSession } from './api/rest.js';
 
-const BDgif = Object.values(import.meta.glob('./assets/**/*.gif',{eager:true,import:'default'}));
+const BDgif = Object.values(import.meta.glob(['./assets/**/*.gif', './assets/EndRoast/endRoast.gif'],{eager:true,import:'default'}));
+
+function temperatureLevel(level) {
+    switch(level) {
+        case "Really cold":
+        case "Cold": return "cold";
+        case "Hot":
+        case "Really hot": return "hot";
+        default: return "normal";
+    }
+}
+
+function stressLevel(level) {
+    switch(level) {
+        case "Really chill": return "bradycardia";
+        case "Stressed":
+        case "Really stressed": return "stressed";
+        default: return "normal"
+    }
+}
 
 function App() {
     const [position,setPosition] = useState(0);
@@ -29,6 +50,15 @@ function App() {
 
     const [token, setToken] = useState(null);
 
+    const [showEndGameGifAndRoast, setShowEndGameGifAndRoast] = useState(false);
+    const endGameRoast = " C'est CIAO j'ai plus de tympans";
+    const [wrongNoteCount, setWrongNoteCount] = useState(0);
+    
+    const speaking = useRef(false);
+    const waiting = useRef([]);
+    // order = wrong_note -> end -> the rest
+    const rank = (r) => r.type === "wrong_note" ? 0 : r.type === "end" ? 1 : 2;
+
     // // Roast IA Response à supprimer
     // const roasts = [
     //     "Même le silence aurait été plus mélodieux !",
@@ -40,31 +70,36 @@ function App() {
     // fin Roast IA Response à supprimer
 
     // fonction bouger jauge test qui seront supprimer lors du jeu final
-    function jaugeBarMoveLeft(){
-        setPosition(previous => Math.max(0,previous-5));
-    }
-    function jaugeBarmoveRight() {
-        setPosition(previous => Math.min(100, previous + 5));
+    // function jaugeBarMoveLeft(){
+    //     setPosition(previous => Math.max(0,previous- 15));
+    // }
+    // function jaugeBarmoveRight() {
+    //     setPosition(previous => Math.min(100, previous + 15));
 
-        const randomIndex = Math.floor(Math.random() * BDgif.length);
+        // const randomIndex = Math.floor(Math.random() * BDgif.length);
+        //
+        // gifCount.current++;
+        //
+        // setgifObj({
+        //     src: BDgif[randomIndex],
+        //     id: gifCount.current
+        // });
 
-        gifCount.current++;
-
-        setgifObj({
-            src: BDgif[randomIndex],
-            id: gifCount.current
-        });
-
-        // TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
-        const randomRoastIndex = Math.floor(Math.random() * roasts.length);
-        setRoast(roasts[randomRoastIndex]);
-        // fin TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
-    }
+    //     // TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
+    //     const randomRoastIndex = Math.floor(Math.random() * roasts.length);
+    //     setRoast(roasts[randomRoastIndex]);
+    //     // fin TEST TEMPORAIRE DE ROAST IA RESPONSE à supprimer
+    // }
     // fin fonction test jauge bouger
 
 
     function resetJaugeBarPosition() {
         setPosition(0);
+        setIsPlaying(false);
+        setgifObj(null);
+        setRoast(null);
+        setPression("normal"); setShowEndGameGifAndRoast(false);
+        setWrongNoteCount(0);
     }
 
     async function handleLogin(password) {
@@ -87,21 +122,83 @@ function App() {
         }
 
         setPosition(0);
+        setShowEndGameGifAndRoast(false);
+        setWrongNoteCount(0);
         setIsPlaying(true);
         setgifObj(null);
         setRoast(null);
         setPression("normal");
+        setTemperature("normal");
+        setStress("normal");
+        waiting.current = [];
     }
+    // text stay on screen while voice speaks
+    // Dequeue
+    function playNext() {
+        let next = waiting.current.shift()
+        if(!next) {
+            speaking.current = false;
+            setgifObj(null);
+            return;
+        }
+        speaking.current = true;
+        gifCount.current++;
+        const randomIndex = Math.floor(Math.random() * BDgif.length);
+        setgifObj({ src: BDgif[randomIndex], id: gifCount.current });
+
+        // setup for speech
+        const utterance = new SpeechSynthesisUtterance(next.text);
+        utterance.lang = "fr-FR";
+        utterance.rate = 0.95;
+        utterance.onstart = () => setRoast(next.text);
+        utterance.onend = () => { setRoast(null); setTimeout(playNext, 500); };
+        utterance.onerror = () => { setRoast(null); setTimeout(playNext, 500); };
+        window.speechSynthesis.speak(utterance);
+    }
+    // Enqueue
+    function showRoast(roast) {
+        waiting.current = waiting.current.filter(r => r.type !== roast.type);
+        waiting.current.push(roast);
+        waiting.current.sort((a,b) => rank(a) - rank(b));
+        if (!speaking.current) {
+            speaking.current = true;
+            // Small timeout to make sure that if roast package coming, order is always present
+            setTimeout(playNext, 300);
+        };
+    }
+    
+    // TEST TEMPORAIRE à supprimer
+    //window.showRoast = showRoast; 
 
     useEffect(() => {
-        const stop = listenRoasts((newRoast) => {
-            const randomIndex = Math.floor(Math.random() * BDgif.length);
-            gifCount.current++;
-            setgifObj({ src: BDgif[randomIndex], id: gifCount.current });
-            setRoast(newRoast);
+        const stop = listenEvents((event) => {
+            switch(event.type) {
+                case "temperature":
+                    setTemperature(temperatureLevel(event.level));
+                    break;
+                case "heartbeat":
+                    setStress(stressLevel(event.level));
+                    break;
+                case "wrong_note":
+                    setWrongNoteCount(event.counter);
+                    break;
+                case "end":
+                    setShowEndGameGifAndRoast(true);
+                    break;
+            }
+
+            if (!event.roast) return;
+            setPosition(previous => Math.min(100, previous + 20));
+            showRoast({ type: event.type, text: event.roast });
         });
         return stop; // closes the stream if App disappears
     }, []);
+
+    /*window.fakeEvent = (event) => {   // TEST TEMPORAIRE à supprimer
+            if (event.type === "temperature") setTemperature(temperatureLevel(event.level));
+            if (event.type === "heartbeat")   setStress(stressLevel(event.level));
+        };
+        */
 
     useEffect(() => {
         if(!isPlaying) {
@@ -114,7 +211,7 @@ function App() {
     }, [isPlaying]);
 
     // test temporaire de température
-    useEffect(() => {
+    /*useEffect(() => {
 
         const temperatures = ["cold", "normal", "hot", "normal"];
 
@@ -146,7 +243,7 @@ function App() {
 
         return () => clearInterval(interval);
     },[]);
-    // fin test stress
+    // fin test stress */
 
     // test temporaire de pression
     useEffect(() => {
@@ -178,7 +275,8 @@ function App() {
 
     }, [position,isPlaying]);
 
-
+    // Le gif et le roast sont retiré à la fin de la voix
+    /*
     useEffect(() => {
         if(gifObj === null) {
             return;
@@ -186,9 +284,9 @@ function App() {
         const timeout = setTimeout(() => {
             setgifObj(null);
             setRoast(null);
-        }, 4000);
+        }, 8000);
         return () => clearTimeout(timeout);
-    }, [gifObj]);
+    }, [gifObj]); */
 
     useEffect(() => {
 
@@ -237,10 +335,18 @@ function App() {
             <HeartbeatEffect stress={isPlaying? stress:"inactive"} />
             <StartupScreen  isPlaying={isPlaying} onStart={StartTheGame} isLoggedIn={token != null} onLogin={handleLogin}/>
             <RoastIAResponse key={gifObj?.id} roast={isPlaying? roast:null} pression={pression} />
+            <WrongnoteCounter wrongNoteCount={wrongNoteCount}/>
 
             <div className="game-bar">
                 <Bar position={position} gifObj={isPlaying? gifObj:null}/>
             </div>
+
+            {isPlaying && showEndGameGifAndRoast && (
+                <div className="end-game-roast">
+                    <p className="end-game-text">{endGameRoast}</p>
+                    <img src={endGameGif} alt="End Game Roast" className="end-game-gif"/>
+                </div>
+            )}
 
 
 
@@ -250,13 +356,13 @@ function App() {
             {/* à supprimer Juste Test pour la bar voir si elle bouge */}
             <div className="test-buttons">
 
-                <button onClick={jaugeBarMoveLeft}  disabled={!isPlaying}>
-                    Gauche
-                </button>
+                {/*<button onClick={jaugeBarMoveLeft}  disabled={!isPlaying}>*/}
+                {/*    Gauche*/}
+                {/*</button>*/}
 
-                <button onClick={jaugeBarmoveRight} disabled={!isPlaying}>
-                    Droite
-                </button>
+                {/*<button onClick={jaugeBarmoveRight} disabled={!isPlaying}>*/}
+                {/*    Droite*/}
+                {/*</button>*/}
                 {/* à supprimer Juste Test pour la bar voir si elle bouge */}
                 <span>{position}%</span>
             </div>
