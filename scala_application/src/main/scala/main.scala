@@ -57,18 +57,6 @@ object Main {
 
     new HttpAPI(stream, roasts,
       onStart = () => { forceActor ! StartSession; roastActor ! StartSession
-        stream.push(Force(900, "Si_b"))
-        stream.push(Force(900, "Mi_b"))
-        stream.push(Force(900, "Mi_b"))
-        stream.push(Force(900, "Mi_b"))
-        stream.push(Force(900, "Mi_b"))
-        stream.push(Force(900, "Mi_b"))
-        stream.push(Force(900, "Mi_b"))
-        stream.push(Force(900, "Mi_b"))
-        stream.push(Force(900, "Mi_b"))
-
-
-
       }, // the counter is in the RoastActor now
       onStop  = () => forceActor ! StopSession
       ).start(8080).onComplete {
