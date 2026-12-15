@@ -13,3 +13,4 @@ scala_application/.bsp/sbt.json
 /.idea
 /.idea
 /scala_application/.idea
+/frontend/node_modules
