@@ -5,10 +5,12 @@ import TemperatureEffect from "./Components/TemperatureEffect.jsx";
 import StartupScreen from "./Components/StartupScreen.jsx";
 import HeartbeatEffect from "./Components/Heartbeateffect.jsx";
 import RoastIAResponse from "./Components/RoastIAResponse.jsx";
+import endGameGif from './assets/endRoast/endRoast.gif';
+import WrongnoteCounter from './Components/WrongnoteCounter.jsx';
 import { listenEvents } from './api/events.js';
 import { login, startSession } from './api/rest.js';
 
-const BDgif = Object.values(import.meta.glob('./assets/**/*.gif',{eager:true,import:'default'}));
+const BDgif = Object.values(import.meta.glob(['./assets/**/*.gif', './assets/EndRoast/endRoast.gif'],{eager:true,import:'default'}));
 
 function temperatureLevel(level) {
     switch(level) {
@@ -47,6 +49,10 @@ function App() {
     });
 
     const [token, setToken] = useState(null);
+
+    const [showEndGameGifAndRoast, setShowEndGameGifAndRoast] = useState(false);
+    const endGameRoast = " C'est CIAO j'ai plus de tympans";
+    const [wrongNoteCount, setWrongNoteCount] = useState(0);
     
     const speaking = useRef(false);
     const waiting = useRef([]);
@@ -89,6 +95,11 @@ function App() {
 
     function resetJaugeBarPosition() {
         setPosition(0);
+        setIsPlaying(false);
+        setgifObj(null);
+        setRoast(null);
+        setPression("normal"); setShowEndGameGifAndRoast(false);
+        setWrongNoteCount(0);
     }
 
     async function handleLogin(password) {
@@ -111,6 +122,8 @@ function App() {
         }
 
         setPosition(0);
+        setShowEndGameGifAndRoast(false);
+        setWrongNoteCount(0);
         setIsPlaying(true);
         setgifObj(null);
         setRoast(null);
@@ -165,6 +178,12 @@ function App() {
                     break;
                 case "heartbeat":
                     setStress(stressLevel(event.level));
+                    break;
+                case "wrong_note":
+                    setWrongNoteCount(event.counter);
+                    break;
+                case "end":
+                    setShowEndGameGifAndRoast(true);
                     break;
             }
 
@@ -316,10 +335,18 @@ function App() {
             <HeartbeatEffect stress={isPlaying? stress:"inactive"} />
             <StartupScreen  isPlaying={isPlaying} onStart={StartTheGame} isLoggedIn={token != null} onLogin={handleLogin}/>
             <RoastIAResponse key={gifObj?.id} roast={isPlaying? roast:null} pression={pression} />
+            <WrongnoteCounter wrongNoteCount={wrongNoteCount}/>
 
             <div className="game-bar">
                 <Bar position={position} gifObj={isPlaying? gifObj:null}/>
             </div>
+
+            {isPlaying && showEndGameGifAndRoast && (
+                <div className="end-game-roast">
+                    <p className="end-game-text">{endGameRoast}</p>
+                    <img src={endGameGif} alt="End Game Roast" className="end-game-gif"/>
+                </div>
+            )}
 
 
 
