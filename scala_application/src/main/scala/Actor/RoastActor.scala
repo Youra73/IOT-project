@@ -84,6 +84,12 @@ class RoastActor(roasts: Observer[ujson.Obj]) extends Actor{
       val level = temp_msg.level
       val msg = "Il fait actuellement" + temp + "degré," + "voici donc le ressenti du piano : "+ level
       if(previous_level_temp != Some(level)){
+        // flux en temps réel
+        roasts.onNext(ujson.Obj(
+          "type" -> "temperature",
+          "value" -> temp_msg.temp,
+          "level" -> temp_msg.level.toString,
+        ))
         id += 1
         val current_id = id
         gemini.ask(prompt, msg).map(r => {
@@ -102,6 +108,11 @@ class RoastActor(roasts: Observer[ujson.Obj]) extends Actor{
       val level = heart_msg.level
       val msg = "Le musicien est à" + bpm + "de bpm," + "son pouls est donc"+ level
       if(previous_heart != Some(level)){
+        roasts.onNext(ujson.Obj(
+          "type" -> "heartbeat",
+          "value" -> heart_msg.bpm,
+          "level" -> heart_msg.level.toString,
+        ))
         id += 1
         val current_id = id
         gemini.ask(prompt, msg).map(r => {
