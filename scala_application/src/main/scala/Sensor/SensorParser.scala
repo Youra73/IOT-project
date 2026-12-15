@@ -2,8 +2,7 @@ package Sensor
 
 import Sensor.message_by_object.{Force, HeartBeat, ReadingData, Temperature}
 
-import scala.util.{Failure, Try}
-
+import scala.util.{Try, Success, Failure}
 /***
  * Typical exemple of the data structure from sensors in json
  *
@@ -27,7 +26,7 @@ object SensorParser {
       json    <- Try(ujson.read(jsonData))
       sensor  <- Try(json("sensor").str)
       value   <- Try(json("value").num)
-      reading <- match {
+      reading <- sensor match {
                case "Force" => Try(json("note").str).map(note => Force(value, note))
                case "Heartbeat" => Success(HeartBeat(value.toInt))
                case "Temperature" => Success(Temperature(value))
