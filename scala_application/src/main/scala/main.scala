@@ -3,27 +3,35 @@ import Network.UDPServer
 import Sensor.{SensorParser, SensorStream}
 import akka.actor.{ActorSystem, Props}
 import rx.lang.scala.subjects.PublishSubject
-
-import scala.concurrent.ExecutionContext.Implicits.global
 import Network.API.HttpAPI
-import Sensor.message_by_object.Force
+import Sensor.message_by_object.{Force, HeartBeat, StartSession, StopSession, Temperature}
+import ujson.Obj
 
 import java.util.concurrent.Executors
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.{Failure, Success}
+import scala.io.StdIn
+
+/**
+ * Slides interéssante
+ *  message by object : 246
+ *  observable :
+ *    publish and subscribe : 212
+ * */
 
 object Main {
   def main(args: Array[String]): Unit = {
-    val system     = ActorSystem("PianoSystem")
-    val roasts     = PublishSubject[String]()
+    implicit val system = ActorSystem("PianoSystem")
+    import system.dispatcher
+    val roasts     = PublishSubject[ujson.Obj]()
     val roastActor = system.actorOf(Props(new RoastActor(roasts)), "roastActor")
     val forceActor = system.actorOf(Props(new ForceActor(roastActor)), "forceActor")
     val tempActor  = system.actorOf(Props(new TempActor(roastActor)), "tempActor")
     val heartActor = system.actorOf(Props(new HearbeatActor(roastActor)), "heartActor")
 
-  
 
     val stream = new SensorStream(forceActor, tempActor, heartActor)
+
 
     val udpServer = new UDPServer(5000, message => {
         SensorParser.parse(message) match {
@@ -47,15 +55,29 @@ object Main {
       s"\n - roastActor : $roastActor"+
       "\n")
 
-    
+    new HttpAPI(stream, roasts,
+      onStart = () => { forceActor ! StartSession; roastActor ! StartSession
+        stream.push(Force(900, "Si_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+        stream.push(Force(900, "Mi_b"))
+      }, // the counter is in the RoastActor now
+      onStop  = () => forceActor ! StopSession
+      ).start(8080).onComplete {
+        case Success(binding) => {
+          println(s"HTTP server started on ${binding.localAddress}")
+        }
+        case Failure(ex)      => println(s"Unable to start the HTTP server : ${ex.getMessage}")
+      }
 
 
-    new HttpAPI(stream, roasts)(system).start(8080).onComplete {
-      case Success(binding) => println(s"HTTP server online on ${binding.localAddress}")
-      case Failure(ex)      => println(s"HTTP server failed to start : ${ex.getMessage}")
-    }
-
-    scala.io.StdIn.readLine()
+    println("Press Enter to stop.")
+    StdIn.readLine()
     udpServer.stop()
     system.terminate()
 

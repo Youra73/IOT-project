@@ -1,0 +1,115 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap');
+
+.startup-screen{
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    opacity: 1;
+    transition: opacity 0.8s ease-in-out;
+    flex-direction: column;
+    font-family: 'Orbitron', sans-serif;
+}
+
+
+.start-button{
+    padding: 30px 100px;
+    font-size: 60px;
+    font-weight: bold;
+    letter-spacing: 8px;
+    background-color: rgba(25,15,50,0.8);
+    color: white;
+    border: 3px solid white;
+    border-radius: 15px;
+    box-shadow: 0 0 30px #9875ff;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    font-family: inherit;
+}
+
+.start-button:hover:not(:disabled){
+    transform: scale(1.1);
+    box-shadow: 0 0 60px #9875ff;
+}
+
+.startup-screen.disparait{
+    opacity: 0;
+    pointer-events: none;
+}
+
+.title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 1px;
+
+    color: white;
+    text-align: center;
+    margin-top: 30px;
+    padding: 10px 20px;
+
+
+    border-radius: 10px;
+
+
+
+    text-shadow:
+            0 0 5px white,
+            0 0 15px #9875ff,
+            0 0 20px #9875ff;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.password-input {
+    padding: 15px 30px;
+    font-size: 24px;
+    letter-spacing: 4px;
+    text-align: center;
+    background-color: rgba(25,15,50,0.8);
+    color: white;
+    border: 2px solid white;
+    border-radius: 12px;
+    box-shadow: 0 0 20px #9875ff;
+    font-family: inherit;
+    outline: none;
+}
+
+.password-input:focus {
+    box-shadow: 0 0 40px #9875ff;
+}
+
+.login-button {
+    padding: 15px 50px;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    background-color: rgba(25,15,50,0.8);
+    color: white;
+    border: 2px solid white;
+    border-radius: 12px;
+    box-shadow: 0 0 20px #9875ff;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    font-family: inherit;
+}
+
+.login-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 40px #9875ff;
+}
+
+.login-error {
+    color: #ff6b8a;
+    font-size: 16px;
+    text-shadow: 0 0 10px #ff6b8a;
+}

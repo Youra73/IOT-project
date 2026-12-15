@@ -2,7 +2,7 @@ package Actor
 
 import Data.EnumForce
 import Data.EnumNote
-import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat, End}
+import Sensor.message_by_object.{Force, ForceFormat, WrongNoteFormat, End, StartSession, StopSession}
 import akka.actor._
 import scala.concurrent.duration._
 import Music.PlayMusic
@@ -14,14 +14,19 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
   val score = List("Sol", "Sol", "Sol", "Mi_b", "Si_b", "Sol", "Mi_b", "Si_b", "Sol")
   val musicplayer = new PlayMusic()
 
-  /**
-   * Define a timeout after 10 seconds without receiving any data sensor
-   * */
-  override def preStart(): Unit =
-    context.setReceiveTimeout(20.seconds)
-
   override def receive: Receive = {
-    checkNote(0)
+    waiting
+  }
+
+  /**
+   * Before the Start button: notes are ignored and there is no timeout
+   * */
+  def waiting: Receive = {
+    case StartSession =>
+      context.setReceiveTimeout(Duration.Undefined)
+      context.become(checkNote(0))
+    case _ : Force =>
+      print("la session n'a pas encore commencé")
   }
 
   /**
@@ -51,6 +56,7 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
    * */
     def checkNote(index : Int) : Receive = {
       case Force(value, note) =>
+        context.setReceiveTimeout(Duration.Undefined)
         if (value <= 200) {
           println("On passe bien dans le son")
           musicplayer.playNote(note, "Soft pressure")
@@ -63,6 +69,7 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
           musicplayer.playNote(note, "/")
         }
 
+        println(s"Note reçue : $note | Note attendue : ${score(index)} | Index : $index")
         if(note == score(index)){
           context.become(checkNote(index + 1))
         }
@@ -76,11 +83,21 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
           context.become(checkNote(index + 1))
         }
         if(index == score.length - 1){
+          context.setReceiveTimeout(20.seconds)
           context.become(checkNote(0))
         }
 
       case ReceiveTimeout =>
-        actorRoast ! End("le concert est terminé")
+        endConcert()
+      case StopSession    =>
+        endConcert()
     }
+  /**
+   * ends the concert, asks the RoastActor for a closing sentence and goes back to waiting
+   * */
+  private def endConcert(): Unit = {
+    context.setReceiveTimeout(Duration.Undefined) // no more timeout while waiting
+    actorRoast ! End("le concert est terminé")
+    context.become(waiting)
+  }
 }
-

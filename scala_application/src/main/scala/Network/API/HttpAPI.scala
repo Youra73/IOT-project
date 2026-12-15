@@ -26,9 +26,9 @@ import scala.util.{Failure, Success}
  * @see the source used to completed this task :
  *      https://doc.akka.io/libraries/akka-http/current/common/sse-support.html
  * */
-class HttpAPI (stream: SensorStream, roasts: Observable[String]) (implicit system: ActorSystem) {
+class HttpAPI (stream: SensorStream, roasts: Observable[ujson.Obj], onStart: () => Unit, onStop: () => Unit) (implicit system: ActorSystem) {
 
-  @volatile private var history = Vector.empty[String]
+  @volatile private var history = Vector.empty[ujson.Obj]
   // convert publish and subscribe in Akka in Source format for akka stream
   // queue : contains the roasts, roastSource : what actor will consume (in SSE format)
   private val (queue, roastSource) = Source.queue[String](64, OverflowStrategy.dropHead)
@@ -36,14 +36,18 @@ class HttpAPI (stream: SensorStream, roasts: Observable[String]) (implicit syste
                                             .run()
 
   // offer() <=> push for publish and subscribe in akka
-  roasts.subscribe(r => queue.offer(r))
+  roasts.subscribe(r => {
+    history = history :+ r
+    queue.offer(r.toString)
+  })
+  private val auth = new Auth(sys.env.getOrElse("PIANO_PASSWORD", "dev"))
 
-  private val apiRoutes = new Routes(stream, roastSource, () => history)
+  private val apiRoutes = new Routes(stream, roastSource, () => history, auth, onStart, onStop)
 
   //URL start by "api" and the rest defined by the variable apiRoutes
   val routes = cors() {   // ‘cor()’ allows you to wrap the entire body of a request
     pathPrefix("api") {
-      apiRoutes.routesSensor ~ apiRoutes.routesRoast
+      apiRoutes.routesSensor ~ apiRoutes.routesRoast ~ apiRoutes.routesAuth
     }
   }
 
