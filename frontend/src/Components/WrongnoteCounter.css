@@ -1,0 +1,50 @@
+.wrongnote-counter {
+    position: absolute;
+    top: 25%;
+    right: 5%;
+
+    padding: 15px 25px;
+
+    background-color: rgba(25, 15, 50, 0.85);
+    border: 2px solid white;
+    border-radius: 20px;
+
+    color: white;
+    font-family: 'Orbitron', sans-serif;
+    text-align: center;
+
+    box-shadow: 0 0 25px #9875ff;
+    text-shadow: 0 0 8px #9875ff;
+
+    z-index: 15;
+}
+
+.wrongnote-counter p {
+    margin: 0;
+    font-size: 16px;
+}
+
+.wrongnote-counter span {
+    display: block;
+    font-size: 40px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.increase-animation {
+    animation: counterPulse 0.4s ease-in-out;
+}
+
+@keyframes counterPulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.5);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
