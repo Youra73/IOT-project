@@ -24,11 +24,21 @@ class ForceActor(actorRoast : ActorRef)extends Actor{
   def waiting: Receive = {
     case StartSession =>
       context.setReceiveTimeout(Duration.Undefined)
-      context.become(checkNote(0))
+      context.become(running)
     case _ : Force =>
       print("la session n'a pas encore commencé")
   }
 
+  /**
+   * Once the session has started, begin receiving force data
+   * */
+  def running: Receive = {
+    case Force(value, note) =>
+      context.become(checkNote(0))
+
+    case StopSession =>
+      context.become(waiting)
+}
   /**
    * Check the value (pressing on the note) and which note is played by the user
    *

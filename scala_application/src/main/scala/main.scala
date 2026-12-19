@@ -1,4 +1,4 @@
-import Actor.{ForceActor, HearbeatActor, RoastActor, TempActor}
+import Actor.{ForceActor, HeartbeatActor, RoastActor, TempActor, SessionActor}
 import Network.UDPServer
 import Sensor.{SensorParser, SensorStream}
 import akka.actor.{ActorSystem, Props}
@@ -27,7 +27,8 @@ object Main {
     val roastActor = system.actorOf(Props(new RoastActor(roasts)), "roastActor")
     val forceActor = system.actorOf(Props(new ForceActor(roastActor)), "forceActor")
     val tempActor  = system.actorOf(Props(new TempActor(roastActor)), "tempActor")
-    val heartActor = system.actorOf(Props(new HearbeatActor(roastActor)), "heartActor")
+    val heartActor = system.actorOf(Props(new HeartbeatActor(roastActor)), "heartActor")
+    val sessionActor = system.actorOf(Props(new SessionActor(forceActor, tempActor, heartActor)), "sessionActor")
 
 
     val stream = new SensorStream(forceActor, tempActor, heartActor)
@@ -56,17 +57,22 @@ object Main {
       "\n")
 
     new HttpAPI(stream, roasts,
-      onStart = () => { forceActor ! StartSession; roastActor ! StartSession
+      onStart = () => { sessionActor ! StartSession; roastActor ! StartSession
+        stream.push(Temperature(36))
+        stream.push(HeartBeat(70))
+        stream.push(Temperature(36))
         stream.push(Force(900, "Si_b"))
         stream.push(Force(900, "Mi_b"))
         stream.push(Force(900, "Mi_b"))
         stream.push(Force(900, "Mi_b"))
+        stream.push(HeartBeat(160))
         stream.push(Force(900, "Mi_b"))
         stream.push(Force(900, "Mi_b"))
+        stream.push(Temperature(10))
         stream.push(Force(900, "Mi_b"))
         stream.push(Force(900, "Mi_b"))
       }, // the counter is in the RoastActor now
-      onStop  = () => forceActor ! StopSession
+      onStop  = () => sessionActor ! StopSession
       ).start(8080).onComplete {
         case Success(binding) => {
           println(s"HTTP server started on ${binding.localAddress}")

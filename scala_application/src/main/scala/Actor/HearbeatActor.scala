@@ -1,16 +1,37 @@
 package Actor
 
 import Data.EnumHeartbeat
-import Sensor.message_by_object.{HeartBeat, HeartbeatFormat}
+import Sensor.message_by_object.{HeartBeat, HeartbeatFormat, StartSession, StopSession}
 import akka.actor._
 
 /**
  * Create the thread for the heartbeat actor
  * */
-class HearbeatActor(actorRoast : ActorRef) extends Actor{
+class HeartbeatActor(actorRoast : ActorRef) extends Actor{
 
   var lastMsgSent = 0L
+
   override def receive: Receive = {
+    waiting
+  }
+
+  /**
+   * Before the Start button: heartbeat are ignored and there is no timeout
+   * */
+  def waiting: Receive = {
+    case StartSession =>
+      lastMsgSent = 0L
+      context.become(running)
+
+    case HeartBeat(_) =>
+      println("La session n'a pas encore commencé")
+  }
+
+
+  /**
+   * Before the Start button: heartbeat are ignored and there is no timeout
+   * */
+  def running: Receive = {
     case HeartBeat(value) =>
       println(s"Heartbeat reçu : $value")
       val now = System.currentTimeMillis()
@@ -19,6 +40,8 @@ class HearbeatActor(actorRoast : ActorRef) extends Actor{
         checkIfWorth(value).foreach(v => actorRoast ! v )
         lastMsgSent = now
       }
+    case StopSession =>
+      context.become(waiting)
   }
 
 
