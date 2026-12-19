@@ -25,11 +25,10 @@ class RoastActor(roasts: Observer[ujson.Obj]) extends Actor{
   var previous_pressure : Option[EnumForce.Value] = None
   var id = 0
   var counter = 0
-  var waitingRoasts = Map.empty[Int, ujson.Obj]
-  var next = 1
 
   private val gemini = new GeminiClient(
-    apiKey = "",
+    apiKey = sys.env.getOrElse("GEMINI_API_KEY",
+      throw new IllegalStateException("Variable d'environnement GEMINI_API_KEY manquante")),
     model = "gemini-3.5-flash-lite"
     //gemini-3.8-flash
     //gemini-3.1-flash-lite
